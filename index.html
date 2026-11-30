@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 모바일 홈 화면 추가(PWA) 및 상태바 최적화 메타태그 -->
+    <meta id="themeColorMeta" name="theme-color" content="#10b981">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="단식타이머">
+    <meta name="description" content="호르몬 주기 맞춤 간헐적 단식 타이머 및 식단·눈바디 기록 앱">
+    <title>단식타이머</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 아이콘 로드 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-lg mx-auto px-4 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-stopwatch text-base"></i>
+                </div>
+                <h1 class="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">단식타이머</h1>
+            </div>
+            
+            <div class="flex items-center gap-1 shrink-0">
+                <!-- 앱 설치 및 다운로드 버튼 -->
+                <button type="button" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition" title="앱으로 설치 및 다운로드" aria-label="앱으로 설치 및 다운로드">
+                    <i class="fa-solid fa-mobile-screen-button text-sm"></i>
+                    <span>앱 받기</span>
+                </button>
+                <!-- 구글 사이트 임베드 환경용 전체화면/새탭 열기 버튼 -->
+                <button type="button" id="popoutBtn" onclick="openStandaloneWindow()" class="hidden p-2 rounded-xl text-emerald-600 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-500/15 transition" title="새 창으로 열기" aria-label="새 창으로 열기">
+                    <i class="fa-solid fa-up-right-from-square text-base"></i>
+                </button>
+                <!-- 데이터 내보내기/백업/복원 버튼 -->
+                <button type="button" onclick="openBackupModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="데이터 내보내기 및 백업" aria-label="데이터 내보내기 및 백업">
+                    <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                </button>
+                <!-- 단식 시작 시간 알리미 설정 버튼 -->
+                <button type="button" id="reminderHeaderBtn" onclick="openReminderModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="단식 시작 알리미 설정" aria-label="단식 시작 알리미 설정">
+                    <i class="fa-regular fa-clock text-base"></i>
+                </button>
+                <!-- 알림 권한 요청 버튼 -->
+                <button type="button" id="notifBtn" onclick="requestNotificationPermission()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="알림 설정" aria-label="알림 설정">
+                    <i class="fa-regular fa-bell text-base"></i>
+                </button>
+                <!-- 다크모드 토글 버튼 -->
+                <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="테마 변경" aria-label="테마 변경">
+                    <i id="themeIcon" class="fa-solid fa-moon text-base"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 구글 사이트(Google Sites) iframe 임베드 안내 배너 -->
+    <div id="embedNoticeBanner" class="hidden max-w-lg w-full mx-auto px-4 pt-4">
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-circle-info text-amber-500 text-base shrink-0"></i>
+                <p class="text-xs text-amber-800 dark:text-amber-200 leading-snug">
+                    내장 화면(iframe)에서 실행 중입니다. 파일 저장이나 카메라·알림이 제한될 경우 새 창으로 열어주세요.
+                </p>
+            </div>
+            <button type="button" onclick="openStandaloneWindow()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 transition">
+                새 창 열기
+            </button>
+        </div>
+    </div>
+
+    <!-- 단식 시작 시간 도달 실시간 알림 배너 -->
+    <div id="startReminderBanner" class="hidden max-w-lg w-full mx-auto px-4 pt-4">
+        <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0 animate-bounce">
+                    ⏰
+                </div>
+                <div class="min-w-0">
+                    <p class="font-bold text-sm">단식 시작할 시간입니다!</p>
+                    <p id="startReminderBannerDesc" class="text-xs text-white/90 truncate">설정한 단식 시작 예정 시각이 되었습니다.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="startFastingFromReminder()" class="px-3 py-2 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-xs font-extrabold transition">
+                    지금 시작
+                </button>
+                <button type="button" onclick="dismissStartReminderBanner()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" aria-label="알림 닫기">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 py-6 space-y-6 pb-24">
+
+        <!-- 1. 메인 타이머 카드 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 relative overflow-hidden">
+            <!-- 상단 플랜 선택 및 상태 배지 -->
+            <div class="flex items-center justify-between mb-6">
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    대기 중
+                </span>
+
+                <button type="button" onclick="openPlanModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition">
+                    <span id="currentPlanLabel">16:8 표준</span>
+                    <i class="fa-solid fa-pen text-xs"></i>
+                </button>
+            </div>
+
+            <!-- 원형 프로그레스 타이머 -->
+            <div class="relative w-64 h-64 mx-auto my-2 flex items-center justify-center">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 260 260">
+                    <circle cx="130" cy="130" r="112" stroke="currentColor" stroke-width="14" fill="transparent" class="text-slate-100 dark:text-slate-700/70" />
+                    <circle id="progressRing" cx="130" cy="130" r="112" stroke="url(#gradient)" stroke-width="14" stroke-linecap="round" fill="transparent"
+                            stroke-dasharray="703.72" stroke-dashoffset="703.72" class="transition-all duration-500 ease-out" />
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981" />
+                            <stop offset="100%" stop-color="#0ea5e9" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+                    <p id="timerSubLabel" class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">목표 시간 16시간</p>
+                    <div id="timerDisplay" class="text-4xl font-extrabold tracking-tight tabular-nums text-slate-800 dark:text-white">00:00:00</div>
+                    <p id="progressPercent" class="text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">0% 달성</p>
+                    <p id="remainingLabel" class="text-[11px] font-medium text-slate-400 mt-0.5 h-4"></p>
+                </div>
+            </div>
+
+            <!-- 시작 및 목표 시간 정보 -->
+            <div class="grid grid-cols-2 gap-3 mt-6 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-sm">
+                <div class="text-center border-r border-slate-200 dark:border-slate-600">
+                    <p class="text-xs text-slate-400 mb-0.5">시작 시간</p>
+                    <div class="flex items-center justify-center gap-1.5">
+                        <p id="startTimeDisplay" class="font-bold text-slate-700 dark:text-slate-200">-</p>
+                        <button type="button" id="editStartBtn" onclick="openEditStartModal()" class="hidden text-emerald-600 dark:text-emerald-400 hover:underline text-xs p-1" title="시작 시간 수정" aria-label="시작 시간 수정">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <p class="text-xs text-slate-400 mb-0.5">목표 종료</p>
+                    <p id="endTimeDisplay" class="font-bold text-slate-700 dark:text-slate-200">-</p>
+                </div>
+            </div>
+
+            <!-- 단식 시작 시간 알리미 및 공유 바 -->
+            <div class="mt-3 flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/20">
+                <button type="button" onclick="openReminderModal()" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
+                    <i class="fa-solid fa-bell text-emerald-500 text-xs shrink-0"></i>
+                    <span id="reminderStatusSummary" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+                        단식 시작 알리미: 꺼짐 (터치하여 설정)
+                    </span>
+                </button>
+                <button type="button" onclick="shareFastingStartTime()" class="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-100/60 dark:hover:bg-slate-700 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-slate-600 text-[11px] font-bold flex items-center gap-1 shrink-0 transition" title="단식 시작 시간 알리기">
+                    <i class="fa-solid fa-share-from-square"></i>
+                    <span>시작 알리기</span>
+                </button>
+            </div>
+
+            <!-- 메인 액션 버튼 -->
+            <div class="mt-5">
+                <button type="button" id="mainActionBtn" onclick="handleMainAction()" class="w-full py-4 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-play"></i>
+                    <span>단식 시작하기</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. 현재 신체 변화 단계 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-heart-pulse text-rose-500"></i>
+                    <span>현재 신체 변화 단계</span>
+                </h2>
+                <span id="stageBadge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">대기</span>
+            </div>
+
+            <!-- 4단계 진행 인디케이터 -->
+            <div class="grid grid-cols-4 gap-1.5 mb-3">
+                <div id="stageStep1" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors"></div>
+                <div id="stageStep2" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors"></div>
+                <div id="stageStep3" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors"></div>
+                <div id="stageStep4" class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors"></div>
+            </div>
+            
+            <div id="bodyStageCard" class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-700/40 dark:to-slate-700/20 border border-slate-200/60 dark:border-slate-600/40">
+                <div class="flex items-start gap-3.5">
+                    <div id="stageIcon" class="w-11 h-11 rounded-2xl bg-white dark:bg-slate-800 shadow-sm flex items-center justify-center text-xl shrink-0">
+                        🍽️
+                    </div>
+                    <div>
+                        <h3 id="stageTitle" class="font-bold text-sm text-slate-800 dark:text-slate-100">단식 시작 전입니다</h3>
+                        <p id="stageDesc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                            단식을 시작하면 시간 경과에 따른 혈당 안정화, 지방 연소, 자가포식(Autophagy) 단계를 실시간으로 안내해 드립니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 오늘의 수분 섭취 트래커 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-droplet text-sky-500"></i>
+                    <span>오늘의 수분 섭취</span>
+                </h2>
+                <span class="text-xs font-semibold text-sky-600 dark:text-sky-400"><span id="waterCount">0</span> / 2,000 ml</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex-1 bg-slate-100 dark:bg-slate-700 h-3 rounded-full overflow-hidden">
+                    <div id="waterProgress" class="bg-sky-500 h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="updateWater(-250)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 flex items-center justify-center transition" title="250ml 빼기" aria-label="250ml 빼기">
+                        <i class="fa-solid fa-minus text-xs"></i>
+                    </button>
+                    <button type="button" onclick="updateWater(250)" class="px-3 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/20 dark:hover:bg-sky-500/30 text-sky-600 dark:text-sky-300 font-semibold text-xs flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus"></i> 250ml
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 생리주기 연동 추천 단식 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-venus text-pink-500"></i>
+                    <span>호르몬 주기 맞춤 단식</span>
+                </h2>
+                <button type="button" onclick="openCycleModal()" class="px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 dark:bg-pink-500/20 dark:hover:bg-pink-500/30 text-pink-600 dark:text-pink-300 font-semibold text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-calendar-days"></i> 주기 설정
+                </button>
+            </div>
+
+            <div id="cycleStatusContainer">
+                <!-- 자바스크립트로 생리주기 상태 및 자동 추천 단식 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 5. 식단 및 눈바디 포토 기록 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-camera text-violet-500"></i>
+                    <span>식단 · 눈바디 포토 기록</span>
+                </h2>
+                <button type="button" onclick="openPhotoModal()" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/20 dark:hover:bg-violet-500/30 text-violet-600 dark:text-violet-300 font-semibold text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-camera"></i> 사진 올리기
+                </button>
+            </div>
+
+            <div id="photoGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- 자바스크립트로 사진 목록 렌더링 -->
+            </div>
+        </section>
+
+        <!-- 6. 최근 단식 기록 -->
+        <section class="bg-white dark:bg-slate-800 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-700/60">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-emerald-500"></i>
+                    <span>최근 단식 기록</span>
+                </h2>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="exportHistoryCsv()" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline transition">CSV 내보내기</button>
+                    <button type="button" onclick="openClearHistoryModal()" class="text-xs text-slate-400 hover:text-rose-500 transition">전체 삭제</button>
+                </div>
+            </div>
+
+            <!-- 누적 요약 바 -->
+            <div id="historyStatsBar" class="hidden grid grid-cols-3 gap-2 mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-center">
+                <div>
+                    <p class="text-[11px] text-slate-400">총 완료</p>
+                    <p id="statTotalCount" class="font-bold text-sm text-slate-800 dark:text-slate-100">0회</p>
+                </div>
+                <div class="border-x border-slate-200 dark:border-slate-600">
+                    <p class="text-[11px] text-slate-400">누적 시간</p>
+                    <p id="statTotalHours" class="font-bold text-sm text-emerald-600 dark:text-emerald-400">0h</p>
+                </div>
+                <div>
+                    <p class="text-[11px] text-slate-400">목표 달성률</p>
+                    <p id="statSuccessRate" class="font-bold text-sm text-slate-800 dark:text-slate-100">0%</p>
+                </div>
+            </div>
+
+            <div id="historyList" class="space-y-2.5">
+                <!-- 자바스크립트로 동적 렌더링 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 플랜 선택 모달 -->
+    <div id="planModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('planModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">단식 플랜 선택</h3>
+                <button type="button" onclick="closeModal('planModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-2.5 mb-5">
+                <button type="button" onclick="selectPlan(14, '14:10 입문')" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-left flex items-center justify-between transition group">
+                    <div>
+                        <p class="font-bold text-sm group-hover:text-emerald-600 dark:group-hover:text-emerald-400">14:10 입문자 플랜</p>
+                        <p class="text-xs text-slate-400 mt-0.5">14시간 단식 / 10시간 식사 (초보자 추천)</p>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">14시간</span>
+                </button>
+
+                <button type="button" onclick="selectPlan(16, '16:8 표준')" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-left flex items-center justify-between transition group">
+                    <div>
+                        <p class="font-bold text-sm group-hover:text-emerald-600 dark:group-hover:text-emerald-400">16:8 가장 인기있는 플랜</p>
+                        <p class="text-xs text-slate-400 mt-0.5">16시간 단식 / 8시간 식사 (가장 대중적)</p>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">16시간</span>
+                </button>
+
+                <button type="button" onclick="selectPlan(18, '18:6 중급')" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-left flex items-center justify-between transition group">
+                    <div>
+                        <p class="font-bold text-sm group-hover:text-emerald-600 dark:group-hover:text-emerald-400">18:6 심화 지방연소</p>
+                        <p class="text-xs text-slate-400 mt-0.5">18시간 단식 / 6시간 식사 (체중 감량 가속)</p>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">18시간</span>
+                </button>
+
+                <button type="button" onclick="selectPlan(20, '20:4 전사')" class="w-full p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 text-left flex items-center justify-between transition group">
+                    <div>
+                        <p class="font-bold text-sm group-hover:text-emerald-600 dark:group-hover:text-emerald-400">20:4 워리어 다이어트</p>
+                        <p class="text-xs text-slate-400 mt-0.5">20시간 단식 / 4시간 식사 (고급자용)</p>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">20시간</span>
+                </button>
+            </div>
+
+            <!-- 커스텀 시간 입력 -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-700">
+                <label for="customHoursInput" class="block text-xs font-semibold text-slate-500 mb-2">직접 목표 시간 설정 (1~72시간)</label>
+                <div class="flex gap-2">
+                    <input type="number" id="customHoursInput" min="1" max="72" placeholder="예: 23" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-emerald-500">
+                    <button type="button" onclick="applyCustomPlan()" class="px-4 py-2.5 rounded-xl bg-slate-800 dark:bg-emerald-600 text-white text-sm font-semibold hover:opacity-90 transition">적용</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 시작 시간 수정 모달 -->
+    <div id="editStartModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('editStartModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <h3 class="font-bold text-lg mb-2">단식 시작 시간 수정</h3>
+            <p class="text-xs text-slate-400 mb-4">식사를 마친 실제 시간으로 시작 시간을 조정할 수 있습니다.</p>
+            
+            <input type="datetime-local" id="startTimeInput" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm mb-5 focus:outline-none focus:border-emerald-500">
+            
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('editStartModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">취소</button>
+                <button type="button" onclick="saveEditedStartTime()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white font-semibold text-sm hover:bg-emerald-600">저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단식 종료 확인 모달 -->
+    <div id="endConfirmModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('endConfirmModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700 text-center" onclick="event.stopPropagation()">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-flag-checkered"></i>
+            </div>
+            <h3 class="font-bold text-lg mb-1">단식을 종료할까요?</h3>
+            <p id="endConfirmSummary" class="text-sm text-slate-500 dark:text-slate-400 mb-6">현재까지 0시간 0분 동안 단식했습니다.</p>
+            
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('endConfirmModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">계속 단식하기</button>
+                <button type="button" onclick="confirmEndFasting()" class="flex-1 py-3 rounded-xl bg-emerald-500 text-white font-semibold text-sm hover:bg-emerald-600">기록 및 종료</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 기록 전체 삭제 확인 모달 -->
+    <div id="clearHistoryModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('clearHistoryModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700 text-center" onclick="event.stopPropagation()">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 dark:bg-rose-500/15 text-rose-500 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-bold text-base mb-1">단식 기록을 모두 삭제할까요?</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-5">삭제된 단식 이력은 복구할 수 없습니다.</p>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('clearHistoryModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">취소</button>
+                <button type="button" onclick="confirmClearHistory()" class="flex-1 py-2.5 rounded-xl bg-rose-500 text-white font-semibold text-sm hover:bg-rose-600">전체 삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 사진 촬영/업로드 모달 -->
+    <div id="photoModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('photoModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">사진 찍어 올리기</h3>
+                <button type="button" onclick="closeModal('photoModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 사진 선택 버튼 영역 -->
+            <div id="photoSelectButtons" class="grid grid-cols-2 gap-3 mb-4">
+                <div class="relative overflow-hidden select-none p-4 rounded-2xl border-2 border-dashed border-violet-200 dark:border-violet-500/40 hover:border-violet-500 active:scale-95 bg-violet-50/50 dark:bg-violet-500/10 flex flex-col items-center justify-center gap-2 transition">
+                    <input type="file" id="cameraInput" accept="image/*" capture="environment" aria-label="카메라로 촬영" onchange="handleImageSelect(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    <div class="w-10 h-10 rounded-full bg-violet-500 text-white flex items-center justify-center text-lg pointer-events-none">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <span class="text-xs font-bold text-violet-700 dark:text-violet-300 pointer-events-none">카메라로 촬영</span>
+                </div>
+                <div class="relative overflow-hidden select-none p-4 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-600 hover:border-emerald-500 active:scale-95 bg-slate-50 dark:bg-slate-700/40 flex flex-col items-center justify-center gap-2 transition">
+                    <input type="file" id="galleryInput" accept="image/*" aria-label="앨범에서 선택" onchange="handleImageSelect(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    <div class="w-10 h-10 rounded-full bg-slate-600 dark:bg-slate-500 text-white flex items-center justify-center text-lg pointer-events-none">
+                        <i class="fa-regular fa-images"></i>
+                    </div>
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 pointer-events-none">앨범에서 선택</span>
+                </div>
+            </div>
+
+            <!-- 미리보기 iFrame 차단 환경용 대체 샘플 버튼 -->
+            <div id="samplePhotoFallbackWrap" class="mb-4 text-center">
+                <button type="button" onclick="useSamplePhotoFallback()" class="text-[11px] text-slate-400 hover:text-violet-500 underline transition">
+                    파일 선택이 막혀있다면? 샘플 사진으로 테스트하기
+                </button>
+            </div>
+
+            <!-- 선택된 이미지 미리보기 -->
+            <div id="photoPreviewBox" class="hidden mb-4 relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <img id="photoPreviewImg" src="" alt="미리보기" class="w-full h-56 object-cover">
+                <button type="button" onclick="resetPhotoSelection()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-900/70 text-white text-xs font-medium backdrop-blur-sm hover:bg-slate-900">
+                    다시 선택
+                </button>
+            </div>
+
+            <!-- AI 식단표 · 영양소 자동 분석 패널 -->
+            <div id="aiNutritionPanel" class="hidden mb-4">
+                <button type="button" id="analyzeNutritionBtn" onclick="analyzeFoodNutrition()" class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-bold text-xs shadow-md shadow-violet-500/20 flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI 식단표 · 영양소 자동 분석하기</span>
+                </button>
+
+                <!-- 분석 진행 중 로딩 -->
+                <div id="nutritionLoadingBox" class="hidden p-4 rounded-2xl bg-violet-50/80 dark:bg-violet-500/10 border border-violet-200/70 dark:border-violet-500/30 flex items-center gap-3">
+                    <div class="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                    <p class="text-xs font-semibold text-violet-700 dark:text-violet-300">AI가 음식과 식단표의 칼로리·영양소를 분석하고 있습니다...</p>
+                </div>
+
+                <!-- AI 분석 결과 카드 -->
+                <div id="nutritionResultBox" class="hidden"></div>
+            </div>
+
+            <!-- 카테고리 및 메모 입력 -->
+            <div class="space-y-3 mb-5">
+                <div class="flex gap-2">
+                    <button type="button" onclick="setPhotoCategory('식단 기록')" id="catMealBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-violet-500 text-white transition">🥗 식단 기록</button>
+                    <button type="button" onclick="setPhotoCategory('눈바디 체크')" id="catBodyBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">💪 눈바디 체크</button>
+                </div>
+                <input type="text" id="photoMemoInput" maxlength="40" placeholder="간단한 메모를 남겨보세요 (예: 첫 끼 샐러드, 공복 눈바디)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-violet-500">
+            </div>
+
+            <button type="button" id="savePhotoBtn" onclick="savePhotoEntry()" disabled class="w-full py-3.5 rounded-2xl font-bold text-sm text-white bg-violet-500 hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                기록 저장하기
+            </button>
+        </div>
+    </div>
+
+    <!-- 사진 상세보기 모달 -->
+    <div id="photoDetailModal" class="app-modal fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('photoDetailModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <img id="detailPhotoImg" src="" alt="상세 사진" class="w-full max-h-96 object-contain bg-black">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="detailPhotoBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300">식단 기록</span>
+                    <span id="detailPhotoDate" class="text-xs text-slate-400"></span>
+                </div>
+                <p id="detailPhotoMemo" class="text-sm font-medium text-slate-800 dark:text-slate-100 mb-4"></p>
+
+                <!-- 상세보기 저장된 AI 영양소 분석 결과 및 재분석 버튼 -->
+                <div id="detailNutritionBox" class="hidden mb-4"></div>
+                <button type="button" id="detailAnalyzeBtn" onclick="analyzeExistingPhotoNutrition()" class="w-full mb-3 py-2.5 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI 영양소 자동 분석하기</span>
+                </button>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="deleteCurrentPhoto()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i> 삭제
+                    </button>
+                    <button type="button" onclick="closeModal('photoDetailModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 생리주기 설정 모달 -->
+    <div id="cycleModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('cycleModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-venus text-pink-500"></i>
+                    <span>생리주기 설정</span>
+                </h3>
+                <button type="button" onclick="closeModal('cycleModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                최근 생리 시작일을 입력하면 호르몬 변화에 맞춰 스트레스 없는 최적의 단식 시간을 자동으로 계산해 드립니다.
+            </p>
+
+            <div class="space-y-3.5 mb-5">
+                <div>
+                    <label for="lastPeriodInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">마지막 생리 시작일</label>
+                    <input type="date" id="lastPeriodInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-pink-500">
+                </div>
+                <div>
+                    <label for="cycleLengthInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">평균 생리 주기 (일)</label>
+                    <input type="number" id="cycleLengthInput" min="21" max="45" value="28" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-pink-500">
+                </div>
+                <label class="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+                    <input type="checkbox" id="autoApplyCycleCheck" class="w-4 h-4 rounded text-pink-500 focus:ring-pink-500" checked>
+                    <span class="text-xs font-medium text-slate-700 dark:text-slate-200">주기 단계에 맞춰 추천 단식 시간 자동 적용</span>
+                </label>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="clearCycleData()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 font-semibold text-xs">해제</button>
+                <button type="button" onclick="saveCycleSettings()" class="flex-1 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-semibold text-sm transition">저장 및 적용</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 데이터 내보내기 / 백업 및 복원 모달 -->
+    <div id="backupModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('backupModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                    <span>데이터 내보내기 및 백업</span>
+                </h3>
+                <button type="button" onclick="closeModal('backupModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                단식 기록·생리주기·포토 로그를 파일로 저장하거나 엑셀(CSV)로 내보낼 수 있습니다. 다운로드가 제한된 내장 화면에서는 텍스트 복사·붙여넣기를 이용하세요.
+            </p>
+
+            <!-- 파일 내보내기 / 가져오기 -->
+            <div class="space-y-2.5 mb-5">
+                <button type="button" onclick="exportBackupData()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span>전체 백업 파일 내보내기 (.json)</span>
+                </button>
+
+                <button type="button" onclick="exportHistoryCsv()" class="w-full py-3 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-500/15 dark:hover:bg-teal-500/25 text-teal-700 dark:text-teal-300 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-csv"></i>
+                    <span>단식 기록 엑셀 내보내기 (.csv)</span>
+                </button>
+
+                <div class="relative overflow-hidden w-full py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <input type="file" id="importBackupInput" accept=".json,application/json,text/plain" onchange="importBackupData(event)" aria-label="백업 파일 불러오기" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                    <i class="fa-solid fa-upload pointer-events-none"></i>
+                    <span class="pointer-events-none">백업 파일 불러오기 (.json)</span>
+                </div>
+            </div>
+
+            <!-- 구글 사이트/모바일 웹뷰용 텍스트 복사·붙여넣기 백업 -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-700 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-600 dark:text-slate-300">텍스트 백업 (다운로드 차단 환경용)</span>
+                    <button type="button" onclick="copyBackupText()" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1">
+                        <i class="fa-regular fa-copy"></i> 백업 코드 복사
+                    </button>
+                </div>
+                <textarea id="backupTextArea" rows="3" placeholder="백업 코드를 붙여넣고 아래 복원 버튼을 누르세요 (사진 제외 경량 백업)" class="w-full p-3 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-mono focus:outline-none focus:border-emerald-500"></textarea>
+                <button type="button" onclick="restoreBackupText()" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-600 hover:opacity-90 text-white text-xs font-bold transition">
+                    붙여넣은 코드로 복원하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 앱 설치 및 다운로드 모달 -->
+    <div id="installModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('installModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-emerald-500"></i>
+                    <span>앱으로 다운로드 · 설치</span>
+                </h3>
+                <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 앱 정보 카드 -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600/50 flex items-center gap-3.5 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
+                    <i class="fa-solid fa-stopwatch text-2xl"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">홈 화면 앱 설치 및 단일 파일 다운로드 지원</p>
+                </div>
+            </div>
+
+            <!-- 이미 앱 모드로 실행 중 안내 -->
+            <div id="alreadyInstalledBadge" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+                <span>현재 홈 화면 앱 모드로 실행 중입니다!</span>
+            </div>
+
+            <!-- 원클릭 PWA 설치 버튼 -->
+            <button type="button" id="pwaNativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3.5 mb-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>지금 바로 홈 화면 앱 설치하기</span>
+            </button>
+
+            <!-- 구글 사이트/iframe 안내 -->
+            <div id="installIframeTip" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                <strong class="font-bold block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>구글 사이트에서 앱처럼 쓰는 법</strong>
+                현재 내장 화면(iframe) 안에서는 자동 설치 팝업이 제한됩니다. 브라우저 메뉴에서 <strong>구글 사이트 페이지를 바로 '홈 화면에 추가'</strong>하시거나, 아래에서 <strong>앱 파일을 다운로드</strong>해 사용하세요.
+            </div>
+
+            <!-- 스마트폰 홈 화면에 추가하기 OS별 가이드 -->
+            <div class="mb-5">
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">📱 스마트폰 홈 화면에 앱 아이콘 추가하기</p>
+                <div class="flex gap-1.5 mb-3 p-1 rounded-xl bg-slate-100 dark:bg-slate-700">
+                    <button type="button" id="installTabAndroid" onclick="switchInstallTab('android')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm transition">
+                        <i class="fa-brands fa-android text-emerald-500 mr-1"></i>안드로이드
+                    </button>
+                    <button type="button" id="installTabIos" onclick="switchInstallTab('ios')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 transition">
+                        <i class="fa-brands fa-apple mr-1"></i>아이폰 (iOS)
+                    </button>
+                </div>
+
+                <div id="installGuideAndroid" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                    <p>1. <strong>크롬(Chrome)</strong> 또는 <strong>삼성 인터넷</strong>으로 사이트를 엽니다.</p>
+                    <p>2. 화면 우측 상단 <strong>메뉴 (⋮)</strong> 또는 하단 <strong>메뉴 (≡)</strong>를 누릅니다.</p>
+                    <p>3. <strong>'앱 설치'</strong> 또는 <strong>'홈 화면에 추가'</strong>를 선택하면 바탕화면에 앱이 설치됩니다.</p>
+                </div>
+
+                <div id="installGuideIos" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                    <p>1. 반드시 아이폰 기본 브라우저인 <strong>Safari(사파리)</strong>로 사이트를 엽니다.</p>
+                    <p>2. 화면 하단 중앙의 <strong>공유 버튼 (<i class="fa-solid fa-arrow-up-from-bracket text-sky-500"></i>)</strong>을 누릅니다.</p>
+                    <p>3. 메뉴를 내려 <strong>'홈 화면에 추가'</strong> → 우측 상단 <strong>'추가'</strong>를 누르면 앱처럼 실행됩니다.</p>
+                </div>
+            </div>
+
+            <!-- 앱 파일 직접 다운로드 -->
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-700">
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">💾 단일 앱 파일 내 기기에 저장하기</p>
+                <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+                    기기 저장소에 바로 저장해 브라우저로 열거나, GitHub Pages / Netlify Drop 등에 올려 나만의 독립 PWA 앱으로 설치할 수 있습니다.
+                </p>
+                <button type="button" onclick="downloadAppHtmlFile()" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-file-arrow-down"></i>
+                    <span>앱 파일 다운로드 (FastTrack_App.html)</span>
+                </button>
+
+                <!-- 모바일 공유 저장 & 내장 화면(iframe) 차단 우회 버튼 -->
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <button type="button" onclick="shareAppHtmlFile()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-share-nodes text-emerald-500"></i>
+                        <span>공유 / 파일 저장</span>
+                    </button>
+                    <button type="button" onclick="copyAppHtmlCode()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-regular fa-copy text-emerald-500"></i>
+                        <span>앱 코드 전체 복사</span>
+                    </button>
+                </div>
+
+                <!-- iframe 다운로드 차단 시 안내 박스 -->
+                <div id="downloadBlockedHint" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-200 leading-relaxed">
+                    <strong class="font-bold block mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>다운로드가 시작되지 않았나요?</strong>
+                    구글 사이트 임베드나 미리보기 창(iframe) 보안 정책으로 파일 다운로드가 차단될 수 있습니다. 위 <strong>[앱 코드 전체 복사]</strong>를 눌러 <code>index.html</code>로 저장하거나, 스마트폰 브라우저 메뉴에서 <strong>'홈 화면에 추가'</strong>를 이용해 주세요.
+                </div>
+
+                <!-- 수동 복사 폴백 영역 -->
+                <div id="appCodeFallbackBox" class="hidden mt-3 space-y-1.5">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">복사된 앱 HTML 코드 (수동 선택 가능):</p>
+                    <textarea id="appCodeFallbackTextarea" rows="3" readonly class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 단식 시작 시간 알리미 설정 모달 -->
+    <div id="reminderModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('reminderModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-bell text-emerald-500"></i>
+                    <span>단식 시작 시간 알리미</span>
+                </h3>
+                <button type="button" onclick="closeModal('reminderModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                매일 정해진 시각에 단식을 시작할 수 있도록 알림음과 푸시 알림을 보내드립니다.
+            </p>
+
+            <div class="space-y-4 mb-5">
+                <label class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600/50 cursor-pointer select-none">
+                    <div>
+                        <p class="text-sm font-bold text-slate-800 dark:text-slate-100">매일 시작 알림 켜기</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">대기 중일 때 설정 시각에 알림</p>
+                    </div>
+                    <input type="checkbox" id="reminderEnabledCheck" class="w-5 h-5 rounded text-emerald-500 focus:ring-emerald-500">
+                </label>
+
+                <div>
+                    <label for="reminderTimeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">단식 시작 예정 시각</label>
+                    <input type="time" id="reminderTimeInput" value="20:00" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-base font-bold focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- 빠른 시간 프리셋 -->
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" onclick="setReminderPreset('18:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">18:00</button>
+                    <button type="button" onclick="setReminderPreset('19:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">19:00</button>
+                    <button type="button" onclick="setReminderPreset('20:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">20:00</button>
+                    <button type="button" onclick="setReminderPreset('21:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">21:00</button>
+                </div>
+
+                <!-- 스마트폰 캘린더 반복 알람 내보내기 & 시작 시간 공유 -->
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
+                    <button type="button" onclick="downloadReminderIcs()" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-regular fa-calendar-plus"></i>
+                        <span>폰 캘린더에 매일 반복 알람 추가 (.ics)</span>
+                    </button>
+                    <button type="button" onclick="shareFastingStartTime()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-share-nodes text-emerald-500"></i>
+                        <span>내 단식 시작 시간 메시지로 알리기</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('reminderModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">취소</button>
+                <button type="button" onclick="saveReminderSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 알림 박스 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none z-50 max-w-[90vw]">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+        <span id="toastMsg" class="truncate">메시지</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 상태 관리 및 안전 저장소 (Google Sites iframe 완벽 호환)
+        // ==========================================
+        const STORAGE_KEY = 'fasttrack_app_state_v1';
+        const THEME_KEY = 'fasttrack_theme';
+        const CIRCLE_CIRCUMFERENCE = 2 * Math.PI * 112; // 약 703.72
+        const memoryFallbackStorage = {};
+
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return memoryFallbackStorage[key] || null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                    return 'ok';
+                } catch (e) {
+                    if (e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22)) {
+                        return 'quota';
+                    }
+                    memoryFallbackStorage[key] = value;
+                    return 'memory';
+                }
+            }
+        };
+
+        function getLocalDateString(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getDefaultState() {
+            return {
+                isFasting: false,
+                startTime: null,
+                targetHours: 16,
+                planName: '16:8 표준',
+                notifiedComplete: false,
+                waterMl: 0,
+                waterDate: getLocalDateString(),
+                history: [],
+                photos: [],
+                cycle: {
+                    lastPeriodDate: null,
+                    cycleLength: 28,
+                    autoApply: true
+                },
+                reminder: {
+                    enabled: false,
+                    time: '20:00',
+                    lastTriggeredDate: null
+                }
+            };
+        }
+
+        let appState = getDefaultState();
+        let timerInterval = null;
+        let reminderCheckInterval = null;
+        let toastTimeout = null;
+        let pendingPhotoDataUrl = null;
+        let pendingPhotoNutrition = null;
+        let isAnalyzingNutrition = false;
+        let selectedPhotoCategory = '식단 기록';
+        let activeDetailPhotoId = null;
+        let deferredInstallPrompt = null;
+
+        function sanitizeNutritionData(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            const toNum = (v) => {
+                const n = Number(v);
+                return (!isNaN(n) && isFinite(n) && n >= 0) ? Math.round(n * 10) / 10 : 0;
+            };
+            return {
+                isFood: raw.isFood !== false,
+                foodName: String(raw.foodName || '식단 분석 결과').slice(0, 60),
+                calories: Math.round(toNum(raw.calories)),
+                carbs: toNum(raw.carbs),
+                protein: toNum(raw.protein),
+                fat: toNum(raw.fat),
+                advice: String(raw.advice || '').slice(0, 220)
+            };
+        }
+
+        function sanitizeState(raw) {
+            const base = getDefaultState();
+            if (!raw || typeof raw !== 'object') return base;
+
+            const targetHours = Number(raw.targetHours);
+            base.isFasting = Boolean(raw.isFasting && raw.startTime);
+            base.startTime = base.isFasting ? Number(raw.startTime) : null;
+            base.targetHours = (targetHours >= 1 && targetHours <= 72) ? targetHours : 16;
+            base.planName = typeof raw.planName === 'string' && raw.planName.trim()
+                ? raw.planName.trim().slice(0, 30)
+                : `${base.targetHours}시간 목표`;
+            base.notifiedComplete = Boolean(raw.notifiedComplete);
+
+            const todayStr = getLocalDateString();
+            if (raw.waterDate === todayStr) {
+                const w = Number(raw.waterMl);
+                base.waterMl = (!isNaN(w) && w >= 0) ? Math.min(w, 10000) : 0;
+                base.waterDate = todayStr;
+            }
+
+            if (Array.isArray(raw.history)) {
+                base.history = raw.history
+                    .filter(item => item && typeof item === 'object' && item.startTime && item.endTime)
+                    .slice(0, 100)
+                    .map(item => ({
+                        id: String(item.id || `${item.startTime}_${Math.random().toString(36).slice(2, 6)}`),
+                        startTime: Number(item.startTime),
+                        endTime: Number(item.endTime),
+                        durationMs: Math.max(0, Number(item.durationMs) || (Number(item.endTime) - Number(item.startTime))),
+                        targetHours: Number(item.targetHours) || 16,
+                        planName: String(item.planName || '단식').slice(0, 30),
+                        completed: Boolean(item.completed)
+                    }));
+            }
+
+            if (Array.isArray(raw.photos)) {
+                base.photos = raw.photos
+                    .filter(p => p && typeof p === 'object' && typeof p.dataUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif|svg\+xml);/i.test(p.dataUrl))
+                    .slice(0, 15)
+                    .map(p => ({
+                        id: String(p.id || Date.now()),
+                        dataUrl: p.dataUrl,
+                        category: p.category === '눈바디 체크' ? '눈바디 체크' : '식단 기록',
+                        memo: String(p.memo || '').slice(0, 50),
+                        date: String(p.date || ''),
+                        timestamp: Number(p.timestamp) || Date.now(),
+                        nutrition: p.nutrition ? sanitizeNutritionData(p.nutrition) : null
+                    }));
+            }
+
+            if (raw.cycle && typeof raw.cycle === 'object') {
+                const cLen = Number(raw.cycle.cycleLength);
+                base.cycle = {
+                    lastPeriodDate: (typeof raw.cycle.lastPeriodDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.cycle.lastPeriodDate))
+                        ? raw.cycle.lastPeriodDate
+                        : null,
+                    cycleLength: (cLen >= 21 && cLen <= 45) ? cLen : 28,
+                    autoApply: raw.cycle.autoApply !== false
+                };
+            }
+
+            if (raw.reminder && typeof raw.reminder === 'object') {
+                base.reminder = {
+                    enabled: Boolean(raw.reminder.enabled),
+                    time: (typeof raw.reminder.time === 'string' && /^\d{2}:\d{2}$/.test(raw.reminder.time))
+                        ? raw.reminder.time
+                        : '20:00',
+                    lastTriggeredDate: typeof raw.reminder.lastTriggeredDate === 'string'
+                        ? raw.reminder.lastTriggeredDate
+                        : null
+                };
+            }
+
+            return base;
+        }
+
+        function loadState() {
+            const rawStr = safeStorage.getItem(STORAGE_KEY);
+            if (!rawStr) {
+                appState = getDefaultState();
+                return;
+            }
+            try {
+                const parsed = JSON.parse(rawStr);
+                appState = sanitizeState(parsed);
+            } catch (e) {
+                appState = getDefaultState();
+            }
+        }
+
+        function saveState() {
+            return safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        // ==========================================
+        // 2. 유틸리티, 모달, 토스트, 사운드 및 알림
+        // ==========================================
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function pad2(n) {
+            return String(Math.floor(Math.max(0, n))).padStart(2, '0');
+        }
+
+        function formatDuration(ms) {
+            const totalSec = Math.floor(Math.max(0, ms) / 1000);
+            const h = Math.floor(totalSec / 3600);
+            const m = Math.floor((totalSec % 3600) / 60);
+            const s = totalSec % 60;
+            return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+        }
+
+        function formatHoursMinutes(ms) {
+            const totalMin = Math.floor(Math.max(0, ms) / 60000);
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            if (h === 0) return `${m}분`;
+            return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
+        }
+
+        function formatTimeLabel(timestamp) {
+            if (!timestamp) return '-';
+            const d = new Date(timestamp);
+            const now = new Date();
+            const isToday = d.toDateString() === now.toDateString();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(now.getDate() + 1);
+            const isTomorrow = d.toDateString() === tomorrow.toDateString();
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            const isYesterday = d.toDateString() === yesterday.toDateString();
+
+            const prefix = isToday ? '오늘 ' : (isTomorrow ? '내일 ' : (isYesterday ? '어제 ' : `${d.getMonth() + 1}/${d.getDate()} `));
+            const hours = d.getHours();
+            const ampm = hours >= 12 ? '오후' : '오전';
+            const h12 = hours % 12 || 12;
+            return `${prefix}${ampm} ${h12}:${pad2(d.getMinutes())}`;
+        }
+
+        function formatShortDateTime(timestamp) {
+            const d = new Date(timestamp);
+            return `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMsg');
+            const iconEl = document.getElementById('toastIcon');
+            if (!toast || !msgEl) return;
+
+            msgEl.textContent = message;
+            if (iconEl) {
+                iconEl.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-rose-400 shrink-0'
+                    : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3200);
+        }
+
+        function openModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function playNotificationChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+                    gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + idx * 0.14);
+                    osc.stop(ctx.currentTime + idx * 0.14 + 0.48);
+                });
+            } catch (e) {
+                // 오디오 자동재생 제한 시 무시
+            }
+        }
+
+        function sendBrowserNotification(title, body) {
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, { body });
+                }
+            } catch (e) {
+                // iframe 환경 알림 제한 시 무시
+            }
+        }
+
+        function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('이 브라우저에서는 푸시 알림을 지원하지 않습니다.', true);
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                playNotificationChime();
+                showToast('알림이 이미 활성화되어 있습니다 🔔');
+                updateNotifButtonUI();
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                updateNotifButtonUI();
+                if (perm === 'granted') {
+                    playNotificationChime();
+                    showToast('알림 권한이 허용되었습니다! 🔔');
+                } else {
+                    showToast('알림 권한이 차단되었습니다. 브라우저 설정에서 허용해주세요.', true);
+                }
+            }).catch(() => {
+                showToast('내장 화면에서는 알림 권한 요청이 제한될 수 있습니다.', true);
+            });
+        }
+
+        function updateNotifButtonUI() {
+            const btn = document.getElementById('notifBtn');
+            if (!btn || !('Notification' in window)) return;
+            const icon = btn.querySelector('i');
+            if (Notification.permission === 'granted') {
+                btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
+                if (icon) icon.className = 'fa-solid fa-bell text-base';
+            }
+        }
+
+        // ==========================================
+        // 3. 핵심 단식 타이머 로직 & 신체 변화 단계
+        // ==========================================
+        function handleMainAction() {
+            if (!appState.isFasting) {
+                appState.isFasting = true;
+                appState.startTime = Date.now();
+                appState.notifiedComplete = false;
+                saveState();
+                dismissStartReminderBanner();
+                updateUI();
+                startTimerLoop();
+                playNotificationChime();
+                showToast(`${appState.planName} 단식을 시작했습니다! 화이팅 💪`);
+            } else {
+                const elapsedMs = Date.now() - appState.startTime;
+                const summaryEl = document.getElementById('endConfirmSummary');
+                if (summaryEl) {
+                    const durText = elapsedMs < 60000 ? '1분 미만' : formatHoursMinutes(elapsedMs);
+                    summaryEl.textContent = `현재까지 ${durText} 동안 단식했습니다.`;
+                }
+                openModal('endConfirmModal');
+            }
+        }
+
+        function confirmEndFasting() {
+            if (!appState.isFasting || !appState.startTime) {
+                closeModal('endConfirmModal');
+                return;
+            }
+
+            const endTime = Date.now();
+            const durationMs = Math.max(0, endTime - appState.startTime);
+            const targetMs = appState.targetHours * 3600 * 1000;
+            const completed = durationMs >= targetMs;
+
+            if (durationMs >= 60000) {
+                const record = {
+                    id: String(endTime),
+                    startTime: appState.startTime,
+                    endTime: endTime,
+                    durationMs: durationMs,
+                    targetHours: appState.targetHours,
+                    planName: appState.planName,
+                    completed: completed
+                };
+                appState.history = [record, ...appState.history].slice(0, 100);
+                showToast(completed ? '🎉 목표 단식 시간을 달성하고 기록했습니다!' : '단식을 종료하고 이력에 저장했습니다.');
+            } else {
+                showToast('1분 미만 단식은 기록에 저장되지 않고 종료되었습니다.');
+            }
+
+            appState.isFasting = false;
+            appState.startTime = null;
+            appState.notifiedComplete = false;
+            saveState();
+
+            stopTimerLoop();
+            closeModal('endConfirmModal');
+            updateUI();
+            renderHistory();
+        }
+
+        function startTimerLoop() {
+            stopTimerLoop();
+            updateTimerTick();
+            timerInterval = setInterval(updateTimerTick, 1000);
+        }
+
+        function stopTimerLoop() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function updateTimerTick() {
+            const timerDisplay = document.getElementById('timerDisplay');
+            const progressRing = document.getElementById('progressRing');
+            const progressPercent = document.getElementById('progressPercent');
+            const remainingLabel = document.getElementById('remainingLabel');
+
+            if (!appState.isFasting || !appState.startTime) {
+                if (timerDisplay) timerDisplay.textContent = '00:00:00';
+                if (progressRing) progressRing.style.strokeDashoffset = String(CIRCLE_CIRCUMFERENCE);
+                if (progressPercent) progressPercent.textContent = '0% 달성';
+                if (remainingLabel) remainingLabel.textContent = '';
+                updateBodyStage(-1);
+                return;
+            }
+
+            const now = Date.now();
+            const elapsedMs = Math.max(0, now - appState.startTime);
+            const targetMs = appState.targetHours * 3600 * 1000;
+            const rawRatio = elapsedMs / targetMs;
+            const clampedRatio = Math.min(1, rawRatio);
+            const pct = Math.floor(rawRatio * 100);
+
+            if (timerDisplay) timerDisplay.textContent = formatDuration(elapsedMs);
+            if (progressRing) {
+                const offset = CIRCLE_CIRCUMFERENCE * (1 - clampedRatio);
+                progressRing.style.strokeDashoffset = String(offset);
+            }
+            if (progressPercent) {
+                progressPercent.textContent = pct >= 100 ? `${pct}% 목표 달성! 🎉` : `${pct}% 달성`;
+            }
+            if (remainingLabel) {
+                if (elapsedMs < targetMs) {
+                    remainingLabel.textContent = `남은 시간 ${formatHoursMinutes(targetMs - elapsedMs)}`;
+                } else {
+                    remainingLabel.textContent = `목표 초과 +${formatHoursMinutes(elapsedMs - targetMs)}`;
+                }
+            }
+
+            if (elapsedMs >= targetMs && !appState.notifiedComplete) {
+                appState.notifiedComplete = true;
+                saveState();
+                playNotificationChime();
+                sendBrowserNotification('단식 목표 달성! 🎉', `${appState.planName} (${appState.targetHours}시간) 목표를 완료했습니다.`);
+                showToast(`🎉 축하합니다! ${appState.targetHours}시간 목표를 달성했습니다!`);
+            }
+
+            updateBodyStage(elapsedMs / 3600000);
+        }
+
+        function updateBodyStage(elapsedHours) {
+            const badge = document.getElementById('stageBadge');
+            const icon = document.getElementById('stageIcon');
+            const title = document.getElementById('stageTitle');
+            const desc = document.getElementById('stageDesc');
+            const steps = [
+                document.getElementById('stageStep1'),
+                document.getElementById('stageStep2'),
+                document.getElementById('stageStep3'),
+                document.getElementById('stageStep4')
+            ];
+
+            let activeLevel = 0;
+            let stageInfo = {
+                badge: '대기',
+                icon: '🍽️',
+                title: '단식 시작 전입니다',
+                desc: '단식을 시작하면 시간 경과에 따른 혈당 안정화, 지방 연소, 자가포식(Autophagy) 단계를 실시간으로 안내해 드립니다.'
+            };
+
+            if (elapsedHours >= 0 && elapsedHours < 4) {
+                activeLevel = 1;
+                stageInfo = {
+                    badge: '1단계 · 소화기',
+                    icon: '🩸',
+                    title: '혈당 및 인슐린 수치 안정화 (0~4시간)',
+                    desc: '마지막 식사의 영양소를 흡수하고 소화하는 단계입니다. 인슐린 수치가 서서히 내려가기 시작합니다.'
+                };
+            } else if (elapsedHours >= 4 && elapsedHours < 12) {
+                activeLevel = 2;
+                stageInfo = {
+                    badge: '2단계 · 글리코겐 소모',
+                    icon: '⚡',
+                    title: '혈당 정상화 및 글리코겐 에너지 전환 (4~12시간)',
+                    desc: '위장이 비워지고 간에 저장된 글리코겐을 에너지원으로 사용합니다. 수분을 충분히 섭취해 주세요.'
+                };
+            } else if (elapsedHours >= 12 && elapsedHours < 16) {
+                activeLevel = 3;
+                stageInfo = {
+                    badge: '3단계 · 지방 연소',
+                    icon: '🔥',
+                    title: '체지방 연소 및 초기 케토시스 진입 (12~16시간)',
+                    desc: '글리코겐이 소진되면서 체지방을 분해해 에너지원으로 본격 활용하는 지방 연소 골든타임입니다.'
+                };
+            } else if (elapsedHours >= 16) {
+                activeLevel = 4;
+                stageInfo = {
+                    badge: '4단계 · 자가포식',
+                    icon: '✨',
+                    title: '세포 재생 및 자가포식(Autophagy) 활성화 (16시간+)',
+                    desc: '오래된 세포 성분을 정화하고 성장호르몬 분비가 촉진되어 대사 효율과 세포 회복이 극대화됩니다.'
+                };
+            }
+
+            if (badge) badge.textContent = stageInfo.badge;
+            if (icon) icon.textContent = stageInfo.icon;
+            if (title) title.textContent = stageInfo.title;
+            if (desc) desc.textContent = stageInfo.desc;
+
+            steps.forEach((stepEl, idx) => {
+                if (!stepEl) return;
+                if (idx < activeLevel) {
+                    stepEl.className = 'h-1.5 rounded-full bg-emerald-500 transition-colors';
+                } else {
+                    stepEl.className = 'h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors';
+                }
+            });
+        }
+
+        function updateUI() {
+            const statusBadge = document.getElementById('statusBadge');
+            const currentPlanLabel = document.getElementById('currentPlanLabel');
+            const timerSubLabel = document.getElementById('timerSubLabel');
+            const startTimeDisplay = document.getElementById('startTimeDisplay');
+            const endTimeDisplay = document.getElementById('endTimeDisplay');
+            const editStartBtn = document.getElementById('editStartBtn');
+            const mainActionBtn = document.getElementById('mainActionBtn');
+
+            if (currentPlanLabel) currentPlanLabel.textContent = appState.planName;
+            if (timerSubLabel) timerSubLabel.textContent = `목표 시간 ${appState.targetHours}시간`;
+
+            if (appState.isFasting && appState.startTime) {
+                const targetEnd = appState.startTime + appState.targetHours * 3600 * 1000;
+                if (statusBadge) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+                    statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>단식 진행 중';
+                }
+                if (startTimeDisplay) startTimeDisplay.textContent = formatTimeLabel(appState.startTime);
+                if (endTimeDisplay) endTimeDisplay.textContent = formatTimeLabel(targetEnd);
+                if (editStartBtn) editStartBtn.classList.remove('hidden');
+                if (mainActionBtn) {
+                    mainActionBtn.className = 'w-full py-4 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 shadow-lg shadow-rose-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2';
+                    mainActionBtn.innerHTML = '<i class="fa-solid fa-stop"></i><span>단식 종료하기</span>';
+                }
+            } else {
+                if (statusBadge) {
+                    statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+                    statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span>대기 중';
+                }
+                if (startTimeDisplay) startTimeDisplay.textContent = '-';
+                if (endTimeDisplay) endTimeDisplay.textContent = '-';
+                if (editStartBtn) editStartBtn.classList.add('hidden');
+                if (mainActionBtn) {
+                    mainActionBtn.className = 'w-full py-4 rounded-2xl font-bold text-base text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg shadow-emerald-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-2';
+                    mainActionBtn.innerHTML = '<i class="fa-solid fa-play"></i><span>단식 시작하기</span>';
+                }
+            }
+
+            // 수분 섭취 UI 동기화
+            const todayStr = getLocalDateString();
+            if (appState.waterDate !== todayStr) {
+                appState.waterDate = todayStr;
+                appState.waterMl = 0;
+                saveState();
+            }
+            const waterCount = document.getElementById('waterCount');
+            const waterProgress = document.getElementById('waterProgress');
+            if (waterCount) waterCount.textContent = appState.waterMl.toLocaleString();
+            if (waterProgress) {
+                const waterPct = Math.min(100, Math.round((appState.waterMl / 2000) * 100));
+                waterProgress.style.width = `${waterPct}%`;
+            }
+
+            updateReminderUI();
+            updateTimerTick();
+        }
+
+        // ==========================================
+        // 4. 플랜 설정 & 시작 시간 수정 & 수분 섭취
+        // ==========================================
+        function openPlanModal() {
+            const customInput = document.getElementById('customHoursInput');
+            if (customInput) customInput.value = '';
+            openModal('planModal');
+        }
+
+        function selectPlan(hours, name) {
+            appState.targetHours = hours;
+            appState.planName = name;
+            appState.notifiedComplete = false;
+            saveState();
+            updateUI();
+            closeModal('planModal');
+            showToast(`단식 플랜이 '${name}'으로 변경되었습니다.`);
+        }
+
+        function applyCustomPlan() {
+            const input = document.getElementById('customHoursInput');
+            const val = parseInt(input ? input.value : '', 10);
+            if (isNaN(val) || val < 1 || val > 72) {
+                showToast('1시간에서 72시간 사이의 숫자를 입력해주세요.', true);
+                return;
+            }
+            const eatHours = val < 24 ? 24 - val : 0;
+            const name = eatHours > 0 ? `${val}:${eatHours} 맞춤` : `${val}시간 장기단식`;
+            selectPlan(val, name);
+        }
+
+        function openEditStartModal() {
+            if (!appState.isFasting || !appState.startTime) return;
+            const input = document.getElementById('startTimeInput');
+            if (input) {
+                const toLocalInput = (ts) => {
+                    const d = new Date(ts);
+                    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+                };
+                input.value = toLocalInput(appState.startTime);
+                input.max = toLocalInput(Date.now());
+            }
+            openModal('editStartModal');
+        }
+
+        function saveEditedStartTime() {
+            const input = document.getElementById('startTimeInput');
+            if (!input || !input.value) return;
+            const parsed = new Date(input.value).getTime();
+            if (isNaN(parsed)) {
+                showToast('올바른 날짜와 시간을 선택해주세요.', true);
+                return;
+            }
+            if (parsed > Date.now()) {
+                showToast('시작 시간은 현재 시각보다 미래일 수 없습니다.', true);
+                return;
+            }
+            appState.startTime = parsed;
+            appState.notifiedComplete = false;
+            saveState();
+            updateUI();
+            closeModal('editStartModal');
+            showToast('단식 시작 시간이 수정되었습니다.');
+        }
+
+        function updateWater(deltaMl) {
+            const todayStr = getLocalDateString();
+            if (appState.waterDate !== todayStr) {
+                appState.waterDate = todayStr;
+                appState.waterMl = 0;
+            }
+            appState.waterMl = Math.max(0, Math.min(10000, appState.waterMl + deltaMl));
+            saveState();
+            updateUI();
+            if (deltaMl > 0) {
+                showToast(`수분 +${deltaMl}ml 기록! (총 ${appState.waterMl.toLocaleString()}ml) 💧`);
+            }
+        }
+
+        // ==========================================
+        // 5. 생리주기 연동 추천 단식
+        // ==========================================
+        function openCycleModal() {
+            const dateInput = document.getElementById('lastPeriodInput');
+            const lenInput = document.getElementById('cycleLengthInput');
+            const autoCheck = document.getElementById('autoApplyCycleCheck');
+
+            if (dateInput) {
+                dateInput.max = getLocalDateString();
+                dateInput.value = appState.cycle.lastPeriodDate || '';
+            }
+            if (lenInput) lenInput.value = appState.cycle.cycleLength || 28;
+            if (autoCheck) autoCheck.checked = appState.cycle.autoApply !== false;
+
+            openModal('cycleModal');
+        }
+
+        function saveCycleSettings() {
+            const dateInput = document.getElementById('lastPeriodInput');
+            const lenInput = document.getElementById('cycleLengthInput');
+            const autoCheck = document.getElementById('autoApplyCycleCheck');
+
+            const lastPeriod = dateInput ? dateInput.value : '';
+            if (!lastPeriod) {
+                showToast('마지막 생리 시작일을 선택해주세요.', true);
+                return;
+            }
+            if (lastPeriod > getLocalDateString()) {
+                showToast('미래 날짜는 선택할 수 없습니다.', true);
+                return;
+            }
+
+            const cycleLen = parseInt(lenInput ? lenInput.value : '28', 10);
+            if (isNaN(cycleLen) || cycleLen < 21 || cycleLen > 45) {
+                showToast('평균 생리 주기는 21~45일 사이로 입력해주세요.', true);
+                return;
+            }
+
+            appState.cycle = {
+                lastPeriodDate: lastPeriod,
+                cycleLength: cycleLen,
+                autoApply: autoCheck ? autoCheck.checked : true
+            };
+
+            const info = calculateCyclePhase(lastPeriod, cycleLen);
+            if (appState.cycle.autoApply && info) {
+                appState.targetHours = info.recHours;
+                appState.planName = info.recPlanName;
+                appState.notifiedComplete = false;
+            }
+
+            saveState();
+            updateUI();
+            renderCycleStatus();
+            closeModal('cycleModal');
+            showToast(appState.cycle.autoApply && info
+                ? `${info.phaseName} 맞춤 '${info.recPlanName}' 플랜이 적용되었습니다 🌸`
+                : '생리주기 설정이 저장되었습니다.');
+        }
+
+        function clearCycleData() {
+            appState.cycle.lastPeriodDate = null;
+            saveState();
+            renderCycleStatus();
+            closeModal('cycleModal');
+            showToast('생리주기 연동이 해제되었습니다.');
+        }
+
+        function calculateCyclePhase(lastPeriodStr, cycleLength) {
+            if (!lastPeriodStr) return null;
+            const [y, m, d] = lastPeriodStr.split('-').map(Number);
+            const start = new Date(y, m - 1, d);
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const diffDays = Math.floor((today - start) / 86400000);
+            if (diffDays < 0) return null;
+
+            const dayInCycle = (diffDays % cycleLength) + 1;
+            const ovulationDay = Math.max(10, cycleLength - 14);
+
+            if (dayInCycle <= 5) {
+                return {
+                    dayInCycle,
+                    phaseName: '생리기',
+                    badgeClass: 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300',
+                    recHours: 13,
+                    recPlanName: '13:11 순한회복',
+                    desc: '철분과 에너지가 소모되는 시기입니다. 무리한 공복보다 13시간 순한 단식으로 회복에 집중하세요.'
+                };
+            } else if (dayInCycle < ovulationDay - 1) {
+                return {
+                    dayInCycle,
+                    phaseName: '난포기 (감량 황금기)',
+                    badgeClass: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300',
+                    recHours: 16,
+                    recPlanName: '16:8 표준',
+                    desc: '에스트로겐이 상승해 인슐린 민감도가 가장 좋은 감량 황금기입니다. 16시간 집중 단식을 추천합니다.'
+                };
+            } else if (dayInCycle <= ovulationDay + 1) {
+                return {
+                    dayInCycle,
+                    phaseName: '배란기',
+                    badgeClass: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300',
+                    recHours: 15,
+                    recPlanName: '15:9 균형',
+                    desc: '호르몬 전환이 일어나는 시기입니다. 15시간 균형 단식과 충분한 수분 섭취가 좋습니다.'
+                };
+            } else {
+                return {
+                    dayInCycle,
+                    phaseName: '황체기 (생리 전)',
+                    badgeClass: 'bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300',
+                    recHours: 12,
+                    recPlanName: '12:12 완화',
+                    desc: '프로게스테론 증가로 식욕과 스트레스 호르몬이 올라가는 시기입니다. 12시간 완화 단식으로 폭식을 예방하세요.'
+                };
+            }
+        }
+
+        function applyRecommendedPlan(hours, planName) {
+            selectPlan(hours, planName);
+        }
+
+        function renderCycleStatus() {
+            const container = document.getElementById('cycleStatusContainer');
+            if (!container) return;
+
+            const info = calculateCyclePhase(appState.cycle.lastPeriodDate, appState.cycle.cycleLength);
+            if (!info) {
+                container.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-pink-50/50 dark:bg-pink-500/10 border border-dashed border-pink-200 dark:border-pink-500/30 text-center">
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            생리 시작일을 등록하면 <strong>생리기 · 난포기 · 배란기 · 황체기</strong>에 맞춰<br>가장 안전하고 효과적인 단식 시간을 자동 추천해 드립니다.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isApplied = appState.targetHours === info.recHours && appState.planName === info.recPlanName;
+            container.innerHTML = `
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-pink-50/80 to-rose-50/40 dark:from-pink-500/15 dark:to-rose-500/10 border border-pink-200/70 dark:border-pink-500/30 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${info.badgeClass}">${escapeHtml(info.phaseName)}</span>
+                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">주기 ${info.dayInCycle}일차</span>
+                        </div>
+                        <span class="text-xs font-extrabold text-pink-600 dark:text-pink-300">권장 ${info.recHours}시간</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(info.desc)}</p>
+                    <div class="pt-1 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">추천 플랜: <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(info.recPlanName)}</strong></span>
+                        ${isApplied
+                            ? '<span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-check mr-1"></i>현재 적용됨</span>'
+                            : `<button type="button" onclick="applyRecommendedPlan(${info.recHours}, '${escapeHtml(info.recPlanName)}')" class="px-3 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold transition">이 플랜 적용하기</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. 최근 단식 기록 렌더링 & 삭제 & CSV
+        // ==========================================
+        function renderHistory() {
+            const listEl = document.getElementById('historyList');
+            const statsBar = document.getElementById('historyStatsBar');
+            if (!listEl) return;
+
+            if (!appState.history || appState.history.length === 0) {
+                if (statsBar) statsBar.classList.add('hidden');
+                listEl.innerHTML = `
+                    <div class="text-center py-7 px-4 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-dashed border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-400">아직 완료된 단식 기록이 없습니다.<br>첫 단식을 시작하고 건강한 습관을 만들어보세요!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (statsBar) {
+                statsBar.classList.remove('hidden');
+                const totalCount = appState.history.length;
+                const totalMs = appState.history.reduce((acc, item) => acc + (item.durationMs || 0), 0);
+                const completedCount = appState.history.filter(item => item.completed).length;
+                const rate = Math.round((completedCount / totalCount) * 100);
+
+                const countEl = document.getElementById('statTotalCount');
+                const hoursEl = document.getElementById('statTotalHours');
+                const rateEl = document.getElementById('statSuccessRate');
+                if (countEl) countEl.textContent = `${totalCount}회`;
+                if (hoursEl) hoursEl.textContent = `${Math.round(totalMs / 3600000)}h`;
+                if (rateEl) rateEl.textContent = `${rate}%`;
+            }
+
+            listEl.innerHTML = appState.history.slice(0, 20).map(item => {
+                const durText = formatHoursMinutes(item.durationMs);
+                const dateText = formatShortDateTime(item.endTime);
+                const badge = item.completed
+                    ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">목표 달성</span>'
+                    : '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-600 dark:bg-slate-600 dark:text-slate-300">조기 종료</span>';
+
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 border border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-slate-800 dark:text-slate-100">${escapeHtml(durText)}</span>
+                                ${badge}
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5 truncate">${escapeHtml(item.planName)} · ${escapeHtml(dateText)}</p>
+                        </div>
+                        <button type="button" onclick="deleteHistoryItem('${escapeHtml(item.id)}')" class="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-500/15 flex items-center justify-center transition shrink-0" title="기록 삭제" aria-label="기록 삭제">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteHistoryItem(itemId) {
+            appState.history = appState.history.filter(item => String(item.id) !== String(itemId));
+            saveState();
+            renderHistory();
+            showToast('단식 기록이 삭제되었습니다.');
+        }
+
+        function openClearHistoryModal() {
+            if (!appState.history || appState.history.length === 0) {
+                showToast('삭제할 단식 기록이 없습니다.', true);
+                return;
+            }
+            openModal('clearHistoryModal');
+        }
+
+        function confirmClearHistory() {
+            appState.history = [];
+            saveState();
+            renderHistory();
+            closeModal('clearHistoryModal');
+            showToast('모든 단식 기록이 삭제되었습니다.');
+        }
+
+        function exportHistoryCsv() {
+            if (!appState.history || appState.history.length === 0) {
+                showToast('내보낼 단식 기록이 없습니다.', true);
+                return;
+            }
+            const header = ['플랜명,시작시간,종료시간,단식시간(분),목표시간(시간),목표달성여부'];
+            const rows = appState.history.map(item => {
+                const startStr = new Date(item.startTime).toLocaleString('ko-KR').replace(/,/g, '');
+                const endStr = new Date(item.endTime).toLocaleString('ko-KR').replace(/,/g, '');
+                const mins = Math.round((item.durationMs || 0) / 60000);
+                return `"${item.planName}","${startStr}","${endStr}",${mins},${item.targetHours},"${item.completed ? '달성' : '미달성'}"`;
+            });
+            const csvContent = '\uFEFF' + [header, ...rows].join('\n');
+            triggerFileDownload(csvContent, `fasting_history_${getLocalDateString()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('단식 기록 CSV 파일을 내보냈습니다 📊');
+        }
+
+        // ==========================================
+        // 7. 단식 시작 시간 알리미 & 시작 시간 공유
+        // ==========================================
+        function updateReminderUI() {
+            const summaryEl = document.getElementById('reminderStatusSummary');
+            const headerBtn = document.getElementById('reminderHeaderBtn');
+            if (summaryEl) {
+                summaryEl.textContent = appState.reminder.enabled
+                    ? `단식 시작 알리미: 매일 ${appState.reminder.time} 켜짐`
+                    : '단식 시작 알리미: 꺼짐 (터치하여 설정)';
+            }
+            if (headerBtn) {
+                const icon = headerBtn.querySelector('i');
+                if (appState.reminder.enabled) {
+                    headerBtn.classList.add('text-emerald-600', 'dark:text-emerald-400');
+                    if (icon) icon.className = 'fa-solid fa-clock text-base';
+                } else {
+                    headerBtn.classList.remove('text-emerald-600', 'dark:text-emerald-400');
+                    if (icon) icon.className = 'fa-regular fa-clock text-base';
+                }
+            }
+        }
+
+        function openReminderModal() {
+            const enabledCheck = document.getElementById('reminderEnabledCheck');
+            const timeInput = document.getElementById('reminderTimeInput');
+            if (enabledCheck) enabledCheck.checked = Boolean(appState.reminder.enabled);
+            if (timeInput) timeInput.value = appState.reminder.time || '20:00';
+            openModal('reminderModal');
+        }
+
+        function setReminderPreset(timeStr) {
+            const timeInput = document.getElementById('reminderTimeInput');
+            const enabledCheck = document.getElementById('reminderEnabledCheck');
+            if (timeInput) timeInput.value = timeStr;
+            if (enabledCheck) enabledCheck.checked = true;
+        }
+
+        function saveReminderSettings() {
+            const enabledCheck = document.getElementById('reminderEnabledCheck');
+            const timeInput = document.getElementById('reminderTimeInput');
+            const timeVal = (timeInput && timeInput.value) ? timeInput.value : '20:00';
+
+            appState.reminder.enabled = enabledCheck ? enabledCheck.checked : false;
+            appState.reminder.time = timeVal;
+            appState.reminder.lastTriggeredDate = null;
+            saveState();
+            updateReminderUI();
+            closeModal('reminderModal');
+
+            if (appState.reminder.enabled) {
+                if ('Notification' in window && Notification.permission === 'default') {
+                    Notification.requestPermission().catch(() => {});
+                }
+                showToast(`매일 ${timeVal} 단식 시작 알리미가 설정되었습니다 ⏰`);
+            } else {
+                showToast('단식 시작 알리미가 꺼졌습니다.');
+            }
+        }
+
+        function checkStartReminderTick() {
+            if (!appState.reminder || !appState.reminder.enabled || appState.isFasting) return;
+            const now = new Date();
+            const todayStr = getLocalDateString(now);
+            if (appState.reminder.lastTriggeredDate === todayStr) return;
+
+            const currentHM = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+            if (currentHM === appState.reminder.time) {
+                appState.reminder.lastTriggeredDate = todayStr;
+                saveState();
+
+                const banner = document.getElementById('startReminderBanner');
+                const desc = document.getElementById('startReminderBannerDesc');
+                if (desc) desc.textContent = `예정된 ${appState.reminder.time} (${appState.planName}) 단식 시작 시각입니다.`;
+                if (banner) banner.classList.remove('hidden');
+
+                playNotificationChime();
+                sendBrowserNotification('단식 시작할 시간입니다! ⏰', `설정한 ${appState.reminder.time} (${appState.planName}) 단식을 시작해 보세요.`);
+            }
+        }
+
+        function startFastingFromReminder() {
+            dismissStartReminderBanner();
+            if (!appState.isFasting) {
+                handleMainAction();
+            }
+        }
+
+        function dismissStartReminderBanner() {
+            const banner = document.getElementById('startReminderBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function shareFastingStartTime() {
+            let shareText = '';
+            if (appState.isFasting && appState.startTime) {
+                const targetEnd = appState.startTime + appState.targetHours * 3600 * 1000;
+                shareText = `[단식타이머] ${appState.planName} 단식 진행 중!\n• 시작 시간: ${formatTimeLabel(appState.startTime)}\n• 목표 종료: ${formatTimeLabel(targetEnd)}`;
+            } else {
+                const sched = appState.reminder.enabled ? `매일 ${appState.reminder.time}` : '오늘부터';
+                shareText = `[단식타이머] ${sched} ${appState.planName} (${appState.targetHours}시간) 간헐적 단식에 도전합니다!`;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: '단식타이머 시작 알림',
+                    text: shareText
+                }).catch(() => {
+                    copyTextFallback(shareText);
+                    showToast('단식 시작 안내 문구가 클립보드에 복사되었습니다 📋');
+                });
+            } else {
+                copyTextFallback(shareText);
+                showToast('단식 시작 안내 문구가 클립보드에 복사되었습니다 📋');
+            }
+        }
+
+        function downloadReminderIcs() {
+            const timeInput = document.getElementById('reminderTimeInput');
+            const timeVal = (timeInput && timeInput.value) ? timeInput.value : (appState.reminder.time || '20:00');
+            const [hh, mm] = timeVal.split(':').map(Number);
+
+            const now = new Date();
+            const dtStart = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}T${pad2(hh)}${pad2(mm)}00`;
+            const dtEnd = `${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}T${pad2(hh)}${pad2(Math.min(59, mm + 15))}00`;
+
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//FastTrack//FastingReminder//KO',
+                'BEGIN:VEVENT',
+                `UID:fasttrack-${Date.now()}@fastingtimer`,
+                `DTSTAMP:${dtStart}`,
+                `DTSTART:${dtStart}`,
+                `DTEND:${dtEnd}`,
+                'RRULE:FREQ=DAILY',
+                `SUMMARY:⏰ 단식 시작 시간 (${appState.planName})`,
+                'DESCRIPTION:단식타이머 앱을 열어 단식을 시작하세요!',
+                'BEGIN:VALARM',
+                'TRIGGER:-PT0M',
+                'ACTION:DISPLAY',
+                'DESCRIPTION:단식 시작 시간입니다!',
+                'END:VALARM',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            try {
+                triggerFileDownload(icsLines, 'fasting_start_reminder.ics', 'text/calendar;charset=utf-8');
+                showToast(`매일 ${timeVal} 캘린더 반복 알람 파일을 저장했습니다 📅`);
+            } catch (e) {
+                showToast('캘린더 파일 저장이 제한된 환경입니다. 브라우저에서 직접 열어주세요.', true);
+            }
+        }
+
+        // ==========================================
+        // 8. 데이터 백업 / 복원 (JSON & 텍스트)
+        // ==========================================
+        function openBackupModal() {
+            const ta = document.getElementById('backupTextArea');
+            if (ta) ta.value = '';
+            openModal('backupModal');
+        }
+
+        function exportBackupData() {
+            const payload = JSON.stringify(appState, null, 2);
+            triggerFileDownload(payload, `fasting_backup_${getLocalDateString()}.json`, 'application/json');
+            showToast('전체 백업 파일(.json)을 내보냈습니다 💾');
+        }
+
+        function importBackupData(event) {
+            const file = event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    appState = sanitizeState(parsed);
+                    saveState();
+                    updateUI();
+                    renderCycleStatus();
+                    renderPhotos();
+                    renderHistory();
+                    if (appState.isFasting) startTimerLoop();
+                    closeModal('backupModal');
+                    showToast('백업 데이터를 성공적으로 복원했습니다! ✅');
+                } catch (err) {
+                    showToast('올바른 백업 JSON 파일이 아닙니다.', true);
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function copyBackupText() {
+            const liteState = { ...appState, photos: [] };
+            const code = JSON.stringify(liteState);
+            const ta = document.getElementById('backupTextArea');
+            if (ta) ta.value = code;
+            copyTextFallback(code);
+            showToast('백업 코드가 복사되었습니다! 안전한 곳에 붙여넣어 보관하세요 📋');
+        }
+
+        function restoreBackupText() {
+            const ta = document.getElementById('backupTextArea');
+            const raw = ta ? ta.value.trim() : '';
+            if (!raw) {
+                showToast('복원할 백업 코드를 먼저 붙여넣어 주세요.', true);
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                appState = sanitizeState(parsed);
+                saveState();
+                updateUI();
+                renderCycleStatus();
+                renderPhotos();
+                renderHistory();
+                if (appState.isFasting) startTimerLoop();
+                closeModal('backupModal');
+                showToast('백업 코드로 데이터가 복원되었습니다! ✅');
+            } catch (e) {
+                showToast('백업 코드 형식이 올바르지 않습니다.', true);
+            }
+        }
+
+        // ==========================================
+        // 9. 앱 설치(PWA) 및 단일 파일 다운로드
+        // ==========================================
+        function openInstallModal() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const alreadyBadge = document.getElementById('alreadyInstalledBadge');
+            const nativeBtn = document.getElementById('pwaNativeInstallBtn');
+            const iframeTip = document.getElementById('installIframeTip');
+
+            if (alreadyBadge) alreadyBadge.classList.toggle('hidden', !isStandalone);
+            if (nativeBtn) nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandalone);
+            if (iframeTip) iframeTip.classList.toggle('hidden', window.self === window.top);
+
+            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            switchInstallTab(isIos ? 'ios' : 'android');
+            openModal('installModal');
+        }
+
+        function switchInstallTab(os) {
+            const tabAndroid = document.getElementById('installTabAndroid');
+            const tabIos = document.getElementById('installTabIos');
+            const guideAndroid = document.getElementById('installGuideAndroid');
+            const guideIos = document.getElementById('installGuideIos');
+
+            const activeCls = 'flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm transition';
+            const inactiveCls = 'flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 transition';
+
+            if (os === 'ios') {
+                if (tabIos) tabIos.className = activeCls;
+                if (tabAndroid) tabAndroid.className = inactiveCls;
+                if (guideIos) guideIos.classList.remove('hidden');
+                if (guideAndroid) guideAndroid.classList.add('hidden');
+            } else {
+                if (tabAndroid) tabAndroid.className = activeCls;
+                if (tabIos) tabIos.className = inactiveCls;
+                if (guideAndroid) guideAndroid.classList.remove('hidden');
+                if (guideIos) guideIos.classList.add('hidden');
+            }
+        }
+
+        function triggerNativePwaInstall() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(() => {
+                deferredInstallPrompt = null;
+                const nativeBtn = document.getElementById('pwaNativeInstallBtn');
+                if (nativeBtn) nativeBtn.classList.add('hidden');
+            }).catch(() => {});
+        }
+
+        function buildCleanHtmlSnapshot() {
+            return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        }
+
+        function downloadAppHtmlFile() {
+            try {
+                const htmlStr = buildCleanHtmlSnapshot();
+                triggerFileDownload(htmlStr, 'FastTrack_App.html', 'application/octet-stream');
+                showToast('앱 파일 다운로드를 시작했습니다! 📥');
+                if (window.self !== window.top) {
+                    const hint = document.getElementById('downloadBlockedHint');
+                    if (hint) hint.classList.remove('hidden');
+                }
+            } catch (e) {
+                const hint = document.getElementById('downloadBlockedHint');
+                if (hint) hint.classList.remove('hidden');
+                showToast('내장 화면에서는 직접 다운로드가 제한됩니다. 아래 복사 버튼을 이용해 주세요.', true);
+            }
+        }
+
+        function shareAppHtmlFile() {
+            const htmlStr = buildCleanHtmlSnapshot();
+            try {
+                const file = new File([htmlStr], 'FastTrack_App.html', { type: 'text/html' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({
+                        files: [file],
+                        title: '단식타이머 앱',
+                        text: '단식타이머 단일 웹앱 파일입니다.'
+                    }).catch(() => {});
+                    return;
+                }
+            } catch (e) {
+                // File 공유 미지원 시 복사 폴백
+            }
+            copyAppHtmlCode();
+        }
+
+        function copyAppHtmlCode() {
+            const htmlStr = buildCleanHtmlSnapshot();
+            copyTextFallback(htmlStr);
+            const fallbackBox = document.getElementById('appCodeFallbackBox');
+            const fallbackTa = document.getElementById('appCodeFallbackTextarea');
+            if (fallbackBox) fallbackBox.classList.remove('hidden');
+            if (fallbackTa) fallbackTa.value = htmlStr;
+            showToast('앱 HTML 코드가 전체 복사되었습니다! 📋');
+        }
+
+        function triggerFileDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 10000);
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } catch (e) {
+                // 복사 실패 시 무시
+            }
+            document.body.removeChild(ta);
+        }
+
+        function initPwaSupport() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const nativeBtn = document.getElementById('pwaNativeInstallBtn');
+                if (nativeBtn) nativeBtn.classList.remove('hidden');
+            });
+
+            try {
+                const manifest = {
+                    name: '단식타이머',
+                    short_name: '단식타이머',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#f8fafc',
+                    theme_color: '#10b981'
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = manifestUrl;
+                document.head.appendChild(link);
+            } catch (e) {
+                // 샌드박스 환경 무시
+            }
+        }
+
+        // ==========================================
+        // 10. 테마(다크모드) & Google Sites 임베드 대응
+        // ==========================================
+        function initTheme() {
+            const saved = safeStorage.getItem(THEME_KEY);
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const isDark = saved ? saved === 'dark' : prefersDark;
+            applyTheme(isDark);
+        }
+
+        function toggleDarkMode() {
+            const isCurrentlyDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isCurrentlyDark);
+            safeStorage.setItem(THEME_KEY, !isCurrentlyDark ? 'dark' : 'light');
+        }
+
+        function applyTheme(isDark) {
+            const icon = document.getElementById('themeIcon');
+            const meta = document.getElementById('themeColorMeta');
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                if (icon) icon.className = 'fa-solid fa-sun text-base text-amber-400';
+                if (meta) meta.setAttribute('content', '#0f172a');
+            } else {
+                document.documentElement.classList.remove('dark');
+                if (icon) icon.className = 'fa-solid fa-moon text-base';
+                if (meta) meta.setAttribute('content', '#10b981');
+            }
+        }
+
+        function checkEmbedMode() {
+            try {
+                if (window.self !== window.top) {
+                    const banner = document.getElementById('embedNoticeBanner');
+                    const popoutBtn = document.getElementById('popoutBtn');
+                    if (banner) banner.classList.remove('hidden');
+                    if (popoutBtn) popoutBtn.classList.remove('hidden');
+                }
+            } catch (e) {
+                const banner = document.getElementById('embedNoticeBanner');
+                const popoutBtn = document.getElementById('popoutBtn');
+                if (banner) banner.classList.remove('hidden');
+                if (popoutBtn) popoutBtn.classList.remove('hidden');
+            }
+        }
+
+        function openStandaloneWindow() {
+            try {
+                const htmlStr = buildCleanHtmlSnapshot();
+                const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+                const blobUrl = URL.createObjectURL(blob);
+                const win = window.open(blobUrl, '_blank');
+                if (!win) {
+                    window.open(window.location.href, '_blank');
+                }
+            } catch (e) {
+                window.open(window.location.href, '_blank');
+            }
+        }
+
+        // ==========================================
+        // 11. 사진 선택 / 압축 / AI 식단표·영양소 분석
+        // ==========================================
+        function setPhotoCategory(category) {
+            selectedPhotoCategory = category;
+            const mealBtn = document.getElementById('catMealBtn');
+            const bodyBtn = document.getElementById('catBodyBtn');
+
+            const activeCls = 'flex-1 py-2 rounded-xl text-xs font-bold bg-violet-500 text-white transition';
+            const inactiveCls = 'flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition';
+
+            if (category === '눈바디 체크') {
+                if (bodyBtn) bodyBtn.className = activeCls;
+                if (mealBtn) mealBtn.className = inactiveCls;
+            } else {
+                if (mealBtn) mealBtn.className = activeCls;
+                if (bodyBtn) bodyBtn.className = inactiveCls;
+            }
+        }
+
+        function showSelectedPhotoPreview(dataUrl) {
+            pendingPhotoDataUrl = dataUrl;
+            pendingPhotoNutrition = null;
+            isAnalyzingNutrition = false;
+
+            const previewImg = document.getElementById('photoPreviewImg');
+            const previewBox = document.getElementById('photoPreviewBox');
+            const selectBtns = document.getElementById('photoSelectButtons');
+            const fallbackWrap = document.getElementById('samplePhotoFallbackWrap');
+            const aiPanel = document.getElementById('aiNutritionPanel');
+            const analyzeBtn = document.getElementById('analyzeNutritionBtn');
+            const loadingBox = document.getElementById('nutritionLoadingBox');
+            const resultBox = document.getElementById('nutritionResultBox');
+            const saveBtn = document.getElementById('savePhotoBtn');
+
+            if (previewImg) previewImg.src = dataUrl;
+            if (previewBox) previewBox.classList.remove('hidden');
+            if (selectBtns) selectBtns.classList.add('hidden');
+            if (fallbackWrap) fallbackWrap.classList.add('hidden');
+            if (aiPanel) aiPanel.classList.remove('hidden');
+            if (analyzeBtn) analyzeBtn.classList.remove('hidden');
+            if (loadingBox) loadingBox.classList.add('hidden');
+            if (resultBox) resultBox.classList.add('hidden');
+            if (saveBtn) saveBtn.disabled = false;
+        }
+
+        function compressImageFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('FILE_READ_ERROR'));
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('IMAGE_LOAD_ERROR'));
+                    img.onload = () => {
+                        try {
+                            const maxDim = 800;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxDim || h > maxDim) {
+                                if (w > h) {
+                                    h = Math.round((h * maxDim) / w);
+                                    w = maxDim;
+                                } else {
+                                    w = Math.round((w * maxDim) / h);
+                                    h = maxDim;
+                                }
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', 0.78));
+                        } catch (err) {
+                            reject(err);
+                        }
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleImageSelect(event) {
+            const file = event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+
+            try {
+                const compressedDataUrl = await compressImageFile(file);
+                showSelectedPhotoPreview(compressedDataUrl);
+            } catch (e) {
+                event.target.value = '';
+                showToast('이미지를 불러오는 데 실패했습니다. 다른 사진을 선택해 주세요.', true);
+            }
+        }
+
+        function useSamplePhotoFallback() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 480;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 640, 480);
+            grad.addColorStop(0, '#ecfdf5');
+            grad.addColorStop(1, '#e0f2fe');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 640, 480);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(60, 50, 520, 380, 24);
+            } else {
+                ctx.rect(60, 50, 520, 380);
+            }
+            ctx.fill();
+
+            ctx.fillStyle = '#059669';
+            ctx.font = 'bold 26px sans-serif';
+            ctx.fillText('🥗 오늘의 단식 후 첫 끼 식단표', 100, 110);
+
+            ctx.fillStyle = '#334155';
+            ctx.font = '20px sans-serif';
+            ctx.fillText('• 닭가슴살 아보카도 샐러드 1접시', 100, 175);
+            ctx.fillText('• 삶은 달걀 2개 & 방울토마토 8알', 100, 225);
+            ctx.fillText('• 현미밥 1/2공기 (약 100g)', 100, 275);
+            ctx.fillText('• 무가당 그릭요거트 100g', 100, 325);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '16px sans-serif';
+            ctx.fillText('AI 영양소 자동 분석 테스트용 샘플 식단표 이미지', 100, 385);
+
+            showSelectedPhotoPreview(canvas.toDataURL('image/jpeg', 0.85));
+            showToast('샘플 식단표 이미지가 준비되었습니다. AI 분석을 눌러보세요!');
+        }
+
+        function resetPhotoSelection() {
+            pendingPhotoDataUrl = null;
+            pendingPhotoNutrition = null;
+            isAnalyzingNutrition = false;
+
+            const camInput = document.getElementById('cameraInput');
+            const galInput = document.getElementById('galleryInput');
+            if (camInput) camInput.value = '';
+            if (galInput) galInput.value = '';
+
+            document.getElementById('photoPreviewBox')?.classList.add('hidden');
+            document.getElementById('aiNutritionPanel')?.classList.add('hidden');
+            document.getElementById('nutritionLoadingBox')?.classList.add('hidden');
+            document.getElementById('nutritionResultBox')?.classList.add('hidden');
+            document.getElementById('analyzeNutritionBtn')?.classList.remove('hidden');
+            document.getElementById('photoSelectButtons')?.classList.remove('hidden');
+            document.getElementById('samplePhotoFallbackWrap')?.classList.remove('hidden');
+
+            const saveBtn = document.getElementById('savePhotoBtn');
+            if (saveBtn) saveBtn.disabled = true;
+        }
+
+        function openPhotoModal() {
+            resetPhotoSelection();
+            setPhotoCategory('식단 기록');
+            const memoInput = document.getElementById('photoMemoInput');
+            if (memoInput) memoInput.value = '';
+            openModal('photoModal');
+        }
+
+        function renderNutritionCardHtml(nutri) {
+            if (!nutri) return '';
+            if (!nutri.isFood) {
+                return `
+                    <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/30 text-xs">
+                        <p class="font-bold text-amber-800 dark:text-amber-300 mb-1">
+                            <i class="fa-solid fa-circle-info mr-1"></i>${escapeHtml(nutri.foodName || '음식/식단표가 인식되지 않았어요')}
+                        </p>
+                        <p class="text-amber-700/90 dark:text-amber-200/80 leading-relaxed">${escapeHtml(nutri.advice || '음식이나 식단표 사진을 올리시면 칼로리와 탄·단·지를 자동 분석해 드립니다.')}</p>
+                    </div>
+                `;
+            }
+
+            const totalMacroG = (nutri.carbs + nutri.protein + nutri.fat) || 1;
+            const carbPct = Math.round((nutri.carbs / totalMacroG) * 100);
+            const protPct = Math.round((nutri.protein / totalMacroG) * 100);
+            const fatPct = Math.max(0, 100 - carbPct - protPct);
+
+            return `
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-violet-50 to-indigo-50/60 dark:from-violet-500/15 dark:to-indigo-500/10 border border-violet-200/80 dark:border-violet-500/30 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-violet-600 dark:text-violet-300 uppercase tracking-wider">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> AI 영양소 분석
+                            </span>
+                            <h4 class="font-bold text-sm text-slate-800 dark:text-slate-100 mt-0.5 break-words">${escapeHtml(nutri.foodName)}</h4>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-xl bg-violet-600 text-white font-extrabold text-xs shrink-0 shadow-sm">
+                            🔥 ${nutri.calories.toLocaleString()} kcal
+                        </span>
+                    </div>
+
+                    <!-- 탄수화물 · 단백질 · 지방 수치 -->
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-sky-100 dark:border-slate-700">
+                            <p class="text-[10px] font-semibold text-sky-600 dark:text-sky-400">탄수화물</p>
+                            <p class="font-extrabold text-sm text-slate-800 dark:text-slate-100 mt-0.5">${nutri.carbs}g</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-emerald-100 dark:border-slate-700">
+                            <p class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">단백질</p>
+                            <p class="font-extrabold text-sm text-slate-800 dark:text-slate-100 mt-0.5">${nutri.protein}g</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white/80 dark:bg-slate-800/80 border border-amber-100 dark:border-slate-700">
+                            <p class="text-[10px] font-semibold text-amber-600 dark:text-amber-400">지방</p>
+                            <p class="font-extrabold text-sm text-slate-800 dark:text-slate-100 mt-0.5">${nutri.fat}g</p>
+                        </div>
+                    </div>
+
+                    <!-- 3대 영양소 비율 바 -->
+                    <div>
+                        <div class="h-1.5 w-full rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-700">
+                            <div style="width: ${carbPct}%" class="bg-sky-500 h-full" title="탄수화물 ${carbPct}%"></div>
+                            <div style="width: ${protPct}%" class="bg-emerald-500 h-full" title="단백질 ${protPct}%"></div>
+                            <div style="width: ${fatPct}%" class="bg-amber-400 h-full" title="지방 ${fatPct}%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>탄 ${carbPct}%</span>
+                            <span>단 ${protPct}%</span>
+                            <span>지 ${fatPct}%</span>
+                        </div>
+                    </div>
+
+                    ${nutri.advice ? `
+                        <p class="text-xs text-slate-600 dark:text-slate-300 bg-white/70 dark:bg-slate-800/60 p-2.5 rounded-xl leading-relaxed">
+                            💡 ${escapeHtml(nutri.advice)}
+                        </p>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function ensureRasterDataUrl(dataUrl) {
+            return new Promise((resolve) => {
+                if (!dataUrl || !dataUrl.startsWith('data:image/svg+xml')) {
+                    resolve(dataUrl);
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 480;
+                        canvas.height = 360;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.85));
+                    } catch (e) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        async function fetchGeminiWithBackoff(url, payload, maxRetries = 4) {
+            let lastError = null;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        return await response.json();
+                    }
+
+                    if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+                        const delayMs = 1000 * Math.pow(2, attempt);
+                        await new Promise(res => setTimeout(res, delayMs));
+                        continue;
+                    }
+
+                    throw new Error(`HTTP_${response.status}`);
+                } catch (err) {
+                    lastError = err;
+                    if (attempt < maxRetries) {
+                        const delayMs = 1000 * Math.pow(2, attempt);
+                        await new Promise(res => setTimeout(res, delayMs));
+                        continue;
+                    }
+                }
+            }
+            throw lastError || new Error('API_REQUEST_FAILED');
+        }
+
+        async function callGeminiNutritionApi(imageDataUrl) {
+            const rasterUrl = await ensureRasterDataUrl(imageDataUrl);
+            const match = String(rasterUrl).match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+            if (!match) {
+                throw new Error('INVALID_IMAGE_FORMAT');
+            }
+
+            const mimeType = match[1];
+            const base64ImageData = match[2];
+
+            const prompt = [
+                '당신은 전문 임상영양사이자 간헐적 단식 코치입니다.',
+                '사용자가 올린 사진(음식 사진, 메뉴판, 또는 하루/한 끼 식단표 이미지)을 분석해 주세요.',
+                '1. 사진에 음식이나 식단표가 보이면 isFood를 true로 설정하고, 메뉴/식단표 요약명(foodName), 예상 총 칼로리(calories, kcal 숫자), 탄수화물(carbs, g 숫자), 단백질(protein, g 숫자), 지방(fat, g 숫자)을 추정하세요.',
+                '2. 식단표 이미지인 경우 표에 적힌 전체 식단 또는 대표 한 끼 기준의 합산 영양소를 계산하고 foodName에 기준을 명시하세요.',
+                '3. 간헐적 단식 전후 보식 및 혈당 관리 관점에서 짧고 실용적인 한국어 피드백(advice, 1~2문장)을 작성하세요.',
+                '4. 음식이나 식단표와 무관한 사진(예: 눈바디 거울 사진, 풍경 등)이면 isFood를 false로 두고, foodName에 "음식/식단표 아님", advice에 안내 문구를 작성하세요.'
+            ].join('\n');
+
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: 'user',
+                        parts: [
+                            { text: prompt },
+                            {
+                                inlineData: {
+                                    mimeType: mimeType,
+                                    data: base64ImageData
+                                }
+                            }
+                        ]
+                    }
+                ],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    responseSchema: {
+                        type: 'OBJECT',
+                        properties: {
+                            isFood: { type: 'BOOLEAN' },
+                            foodName: { type: 'STRING' },
+                            calories: { type: 'NUMBER' },
+                            carbs: { type: 'NUMBER' },
+                            protein: { type: 'NUMBER' },
+                            fat: { type: 'NUMBER' },
+                            advice: { type: 'STRING' }
+                        },
+                        required: ['isFood', 'foodName', 'calories', 'carbs', 'protein', 'fat', 'advice']
+                    }
+                }
+            };
+
+            const result = await fetchGeminiWithBackoff(apiUrl, payload);
+            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!rawText) {
+                throw new Error('EMPTY_MODEL_RESPONSE');
+            }
+
+            const cleanedJsonText = rawText.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+            const parsed = JSON.parse(cleanedJsonText);
+            return sanitizeNutritionData(parsed);
+        }
+
+        async function analyzeFoodNutrition() {
+            if (!pendingPhotoDataUrl || isAnalyzingNutrition) return;
+
+            isAnalyzingNutrition = true;
+            const analyzeBtn = document.getElementById('analyzeNutritionBtn');
+            const loadingBox = document.getElementById('nutritionLoadingBox');
+            const resultBox = document.getElementById('nutritionResultBox');
+
+            if (analyzeBtn) analyzeBtn.classList.add('hidden');
+            if (resultBox) resultBox.classList.add('hidden');
+            if (loadingBox) loadingBox.classList.remove('hidden');
+
+            try {
+                const nutrition = await callGeminiNutritionApi(pendingPhotoDataUrl);
+                pendingPhotoNutrition = nutrition;
+
+                if (resultBox) {
+                    resultBox.innerHTML = renderNutritionCardHtml(nutrition);
+                    resultBox.classList.remove('hidden');
+                }
+
+                const memoInput = document.getElementById('photoMemoInput');
+                if (nutrition && nutrition.isFood && memoInput && !memoInput.value.trim()) {
+                    memoInput.value = `${nutrition.foodName} (${nutrition.calories}kcal)`.slice(0, 40);
+                }
+
+                showToast(nutrition && nutrition.isFood
+                    ? `분석 완료! 약 ${nutrition.calories.toLocaleString()}kcal로 추정됩니다 ✨`
+                    : '사진 분석이 완료되었습니다.');
+            } catch (err) {
+                if (analyzeBtn) analyzeBtn.classList.remove('hidden');
+                showToast('AI 분석에 실패했습니다. 네트워크를 확인하거나 사진만 저장할 수 있습니다.', true);
+            } finally {
+                isAnalyzingNutrition = false;
+                if (loadingBox) loadingBox.classList.add('hidden');
+            }
+        }
+
+        function savePhotoEntry() {
+            if (!pendingPhotoDataUrl) {
+                showToast('먼저 사진을 선택해주세요.', true);
+                return;
+            }
+
+            const memoInput = document.getElementById('photoMemoInput');
+            const rawMemo = memoInput ? memoInput.value.trim() : '';
+            const defaultMemo = pendingPhotoNutrition && pendingPhotoNutrition.isFood
+                ? `${pendingPhotoNutrition.foodName} (${pendingPhotoNutrition.calories}kcal)`
+                : selectedPhotoCategory;
+
+            const newEntry = {
+                id: String(Date.now()),
+                dataUrl: pendingPhotoDataUrl,
+                category: selectedPhotoCategory,
+                memo: (rawMemo || defaultMemo).slice(0, 50),
+                date: formatShortDateTime(Date.now()),
+                timestamp: Date.now(),
+                nutrition: pendingPhotoNutrition ? sanitizeNutritionData(pendingPhotoNutrition) : null
+            };
+
+            const prevPhotos = [...appState.photos];
+            appState.photos = [newEntry, ...appState.photos].slice(0, 15);
+
+            const saveResult = saveState();
+            if (saveResult === 'quota') {
+                appState.photos = prevPhotos;
+                saveState();
+                showToast('브라우저 저장 공간이 가득 찼습니다. 기존 사진을 삭제 후 다시 시도해주세요.', true);
+                return;
+            }
+
+            renderPhotos();
+            closeModal('photoModal');
+            showToast('포토 기록이 저장되었습니다! 📸');
+        }
+
+        function renderPhotos() {
+            const gallery = document.getElementById('photoGallery');
+            if (!gallery) return;
+
+            if (!appState.photos || appState.photos.length === 0) {
+                gallery.className = 'block';
+                gallery.innerHTML = `
+                    <div class="text-center py-7 px-4 rounded-2xl bg-slate-50 dark:bg-slate-700/30 border border-dashed border-slate-200 dark:border-slate-700">
+                        <p class="text-xs text-slate-400">식단표·음식 사진이나 눈바디를 올려보세요.<br>AI가 칼로리와 탄·단·지를 자동으로 분석해 드립니다.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gallery.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5';
+            gallery.innerHTML = appState.photos.map(photo => {
+                const dateText = photo.date || (photo.timestamp ? formatShortDateTime(photo.timestamp) : '');
+                const isMeal = photo.category === '식단 기록';
+                const badgeClass = isMeal
+                    ? 'bg-emerald-500/90 text-white'
+                    : 'bg-violet-500/90 text-white';
+                const kcalBadge = (photo.nutrition && photo.nutrition.isFood)
+                    ? `<span class="px-1.5 py-0.5 rounded-md bg-slate-900/80 text-amber-300 text-[10px] font-extrabold backdrop-blur-sm">🔥 ${photo.nutrition.calories}kcal</span>`
+                    : '';
+
+                return `
+                    <button type="button" onclick="openPhotoDetail('${escapeHtml(photo.id)}')" class="group relative aspect-square rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-700 border border-slate-200/70 dark:border-slate-600/50 text-left focus:outline-none">
+                        <img src="${photo.dataUrl}" alt="${escapeHtml(photo.memo || photo.category)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+                        <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${badgeClass} backdrop-blur-sm">${escapeHtml(photo.category)}</span>
+                            ${kcalBadge}
+                        </div>
+                        <div class="absolute bottom-2 left-2.5 right-2.5">
+                            <p class="text-white text-xs font-semibold truncate">${escapeHtml(photo.memo || '')}</p>
+                            <p class="text-white/70 text-[10px] mt-0.5">${escapeHtml(dateText)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openPhotoDetail(photoId) {
+            const photo = appState.photos.find(p => String(p.id) === String(photoId));
+            if (!photo) return;
+
+            activeDetailPhotoId = String(photo.id);
+            const imgEl = document.getElementById('detailPhotoImg');
+            const badgeEl = document.getElementById('detailPhotoBadge');
+            const dateEl = document.getElementById('detailPhotoDate');
+            const memoEl = document.getElementById('detailPhotoMemo');
+            const nutriBox = document.getElementById('detailNutritionBox');
+            const analyzeBtn = document.getElementById('detailAnalyzeBtn');
+
+            if (imgEl) imgEl.src = photo.dataUrl;
+            if (badgeEl) badgeEl.textContent = photo.category || '식단 기록';
+            if (dateEl) dateEl.textContent = photo.date || (photo.timestamp ? formatShortDateTime(photo.timestamp) : '');
+            if (memoEl) memoEl.textContent = photo.memo || '';
+
+            if (photo.nutrition && nutriBox) {
+                nutriBox.innerHTML = renderNutritionCardHtml(photo.nutrition);
+                nutriBox.classList.remove('hidden');
+                if (analyzeBtn) {
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>AI 영양소 다시 분석하기</span>';
+                }
+            } else if (nutriBox) {
+                nutriBox.innerHTML = '';
+                nutriBox.classList.add('hidden');
+                if (analyzeBtn) {
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>AI 영양소 자동 분석하기</span>';
+                }
+            }
+
+            openModal('photoDetailModal');
+        }
+
+        async function analyzeExistingPhotoNutrition() {
+            if (!activeDetailPhotoId || isAnalyzingNutrition) return;
+            const targetPhotoId = String(activeDetailPhotoId);
+            const photoIdx = appState.photos.findIndex(p => String(p.id) === targetPhotoId);
+            if (photoIdx === -1) return;
+
+            const photo = appState.photos[photoIdx];
+            const analyzeBtn = document.getElementById('detailAnalyzeBtn');
+            const nutriBox = document.getElementById('detailNutritionBox');
+
+            isAnalyzingNutrition = true;
+            if (analyzeBtn) {
+                analyzeBtn.disabled = true;
+                analyzeBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>AI가 영양소를 분석 중입니다...</span>';
+            }
+
+            try {
+                const nutrition = await callGeminiNutritionApi(photo.dataUrl);
+                const latestIdx = appState.photos.findIndex(p => String(p.id) === targetPhotoId);
+                if (latestIdx !== -1) {
+                    appState.photos[latestIdx] = {
+                        ...appState.photos[latestIdx],
+                        nutrition
+                    };
+                    saveState();
+                    renderPhotos();
+                }
+
+                if (activeDetailPhotoId === targetPhotoId) {
+                    if (nutriBox) {
+                        nutriBox.innerHTML = renderNutritionCardHtml(nutrition);
+                        nutriBox.classList.remove('hidden');
+                    }
+                    if (analyzeBtn) {
+                        analyzeBtn.disabled = false;
+                        analyzeBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i><span>AI 영양소 다시 분석하기</span>';
+                    }
+                }
+                showToast(nutrition && nutrition.isFood
+                    ? `영양소 분석이 저장되었습니다! (${nutrition.calories.toLocaleString()}kcal) ✨`
+                    : '사진 분석이 완료되었습니다.');
+            } catch (err) {
+                if (activeDetailPhotoId === targetPhotoId && analyzeBtn) {
+                    analyzeBtn.disabled = false;
+                    analyzeBtn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i><span>AI 영양소 자동 분석하기</span>';
+                }
+                showToast('영양소 분석에 실패했습니다. 잠시 후 다시 시도해주세요.', true);
+            } finally {
+                isAnalyzingNutrition = false;
+            }
+        }
+
+        function deleteCurrentPhoto() {
+            if (!activeDetailPhotoId) return;
+            appState.photos = appState.photos.filter(p => String(p.id) !== String(activeDetailPhotoId));
+            activeDetailPhotoId = null;
+            saveState();
+            renderPhotos();
+            closeModal('photoDetailModal');
+            showToast('사진 기록이 삭제되었습니다.');
+        }
+
+        // ==========================================
+        // 12. 앱 초기화 및 생명주기 이벤트
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            checkEmbedMode();
+            initPwaSupport();
+            loadState();
+
+            updateUI();
+            updateNotifButtonUI();
+            renderCycleStatus();
+            renderPhotos();
+            renderHistory();
+
+            if (appState.isFasting) {
+                startTimerLoop();
+            }
+
+            checkStartReminderTick();
+            reminderCheckInterval = setInterval(checkStartReminderTick, 15000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    updateUI();
+                    renderCycleStatus();
+                    checkStartReminderTick();
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.app-modal').forEach(m => {
+                        m.classList.add('hidden');
+                        m.classList.remove('flex');
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
