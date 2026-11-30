@@ -56,6 +56,11 @@
             </div>
             
             <div class="flex items-center gap-1 shrink-0">
+                <!-- 항상 위 미니 팝업(PIP) 버튼 -->
+                <button type="button" id="miniPipBtn" onclick="toggleMiniPopup()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition" title="항상 위 미니 타이머 팝업" aria-label="항상 위 미니 타이머 팝업">
+                    <i class="fa-solid fa-up-right-and-down-left-from-center text-[11px] text-emerald-500"></i>
+                    <span>미니 팝업</span>
+                </button>
                 <!-- 앱 설치 및 다운로드 버튼 -->
                 <button type="button" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition" title="앱으로 설치 및 다운로드" aria-label="앱으로 설치 및 다운로드">
                     <i class="fa-solid fa-mobile-screen-button text-sm"></i>
@@ -150,13 +155,19 @@
     <main class="flex-1 max-w-lg w-full mx-auto px-4 py-6 space-y-6 pb-24">
 
         <!-- 1. 메인 타이머 카드 -->
-        <section class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 relative overflow-hidden">
+        <section id="mainTimerCard" class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 relative overflow-hidden">
             <!-- 상단 플랜 선택 및 상태 배지 -->
-            <div class="flex items-center justify-between mb-6">
-                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                    대기 중
-                </span>
+            <div class="flex items-center justify-between gap-2 mb-6">
+                <div class="flex items-center gap-1.5">
+                    <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        대기 중
+                    </span>
+                    <button type="button" onclick="toggleMiniPopup()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700/80 dark:hover:bg-emerald-500/20 dark:text-slate-300 dark:hover:text-emerald-300 transition" title="다른 앱 위에도 떠있는 미니 팝업 창">
+                        <i class="fa-regular fa-window-restore"></i>
+                        <span>팝업 창</span>
+                    </button>
+                </div>
 
                 <button type="button" onclick="openPlanModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition">
                     <span id="currentPlanLabel">16:8 표준</span>
@@ -694,29 +705,6 @@
                 <strong class="font-bold block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>내장 화면(iframe) 안내</strong>
                 현재 내장 프레임 안에서는 직접 앱 설치 팝업이 제한됩니다. <strong>GitHub Pages / Netlify</strong> 등 독립 웹 주소로 접속하시면 주소창 없는 단독 앱으로 설치됩니다.
             </div>
-                <div class="min-w-0 flex-1">
-                    <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">홈 화면 앱 설치 및 단일 파일 다운로드 지원</p>
-                </div>
-            </div>
-
-            <!-- 이미 앱 모드로 실행 중 안내 -->
-            <div id="alreadyInstalledBadge" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-sm"></i>
-                <span>현재 홈 화면 앱 모드로 실행 중입니다!</span>
-            </div>
-
-            <!-- 원클릭 PWA 설치 버튼 -->
-            <button type="button" id="pwaNativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3.5 mb-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
-                <i class="fa-solid fa-download"></i>
-                <span>지금 바로 홈 화면 앱 설치하기</span>
-            </button>
-
-            <!-- 구글 사이트/iframe 안내 -->
-            <div id="installIframeTip" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
-                <strong class="font-bold block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>구글 사이트에서 앱처럼 쓰는 법</strong>
-                현재 내장 화면(iframe) 안에서는 자동 설치 팝업이 제한됩니다. 브라우저 메뉴에서 <strong>구글 사이트 페이지를 바로 '홈 화면에 추가'</strong>하시거나, 아래에서 <strong>앱 파일을 다운로드</strong>해 사용하세요.
-            </div>
 
             <!-- 스마트폰 홈 화면에 추가하기 OS별 가이드 -->
             <div class="mb-5">
@@ -805,33 +793,12 @@
                     </div>
                     <input type="checkbox" id="reminderEnabledCheck" class="w-5 h-5 rounded text-emerald-500 focus:ring-emerald-500">
                 </label>
-
-                <div>
-                    <label for="reminderTimeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">단식 시작 예정 시각</label>
-                    <input type="time" id="reminderTimeInput" value="20:00" class="w-full px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-base font-bold focus:outline-none focus:border-emerald-500">
-                </div>
-
-                <!-- 빠른 시간 프리셋 -->
-                <div class="grid grid-cols-4 gap-1.5">
-                    <button type="button" onclick="setReminderPreset('18:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">18:00</button>
-                    <button type="button" onclick="setReminderPreset('19:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">19:00</button>
-                    <button type="button" onclick="setReminderPreset('20:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">20:00</button>
-                    <button type="button" onclick="setReminderPreset('21:00')" class="py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 dark:bg-slate-700 dark:hover:bg-emerald-500/20 text-xs font-semibold text-slate-600 dark:text-slate-300 transition">21:00</button>
-                </div>
-
-                <!-- 스마트폰 캘린더 반복 알람 내보내기 & 시작 시간 공유 -->
-                <div class="pt-3 border-t border-slate-100 dark:border-slate-700 space-y-2">
-                    <button type="button" onclick="downloadReminderIcs()" class="w-full py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-500/15 dark:hover:bg-sky-500/25 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <i class="fa-regular fa-calendar-plus"></i>
-                        <span>폰 캘린더에 매일 반복 알람 추가 (.ics)</span>
-                    </button>
-                    <button type="button" onclick="shareFastingStartTime()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                        <i class="fa-solid fa-share-nodes text-emerald-500"></i>
-                        <span>내 단식 시작 시간 메시지로 알리기</span>
-                    </button>
-                </div>
-            </div>
-
+    <!-- 화면 스크롤 시 하단 플로팅 미니 진행 바 -->
+    <div id="floatingMiniBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md z-40 hidden">
+        <div class="bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white rounded-2xl px-4 py-3 shadow-2xl border border-slate-700/80">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="scrollToMainTimer()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                    <span id="miniBarDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
             <div class="flex gap-2">
                 <button type="button" onclick="closeModal('reminderModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">취소</button>
                 <button type="button" onclick="saveReminderSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition">저장하기</button>
@@ -839,8 +806,29 @@
         </div>
     </div>
 
+    <!-- 스크롤 시 하단 플로팅 미니 진행 바 -->
+    <div id="floatingMiniBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-md bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/80 z-40 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between gap-3">
+            <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                <span id="miniBarDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2 text-xs font-bold">
+                        <span id="miniBarStatusText" class="truncate">대기 중 · 16:8 표준</span>
+                        <span id="miniBarPctText" class="text-emerald-400 tabular-nums shrink-0">0%</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden mt-1.5">
+                        <div id="miniBarProgress" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </button>
+            <button type="button" onclick="toggleMiniPopup()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-[11px] font-extrabold shrink-0 transition" title="항상 위 팝업으로 띄우기">
+                팝업
+            </button>
+        </div>
+    </div>
+
     <!-- 토스트 메시지 알림 박스 -->
-    <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none z-50 max-w-[90vw]">
+    <div id="toast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-slate-800 dark:bg-slate-700 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 transition-all duration-300 opacity-0 pointer-events-none z-50 max-w-[90vw]">
         <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
         <span id="toastMsg" class="truncate">메시지</span>
     </div>
@@ -917,6 +905,9 @@
         let selectedPhotoCategory = '식단 기록';
         let activeDetailPhotoId = null;
         let deferredInstallPrompt = null;
+        let docPipWindow = null;
+        let pipVideoEl = null;
+        let pipCanvasEl = null;
 
         function sanitizeNutritionData(raw) {
             if (!raw || typeof raw !== 'object') return null;
@@ -1276,7 +1267,10 @@
                 if (progressRing) progressRing.style.strokeDashoffset = String(CIRCLE_CIRCUMFERENCE);
                 if (progressPercent) progressPercent.textContent = '0% 달성';
                 if (remainingLabel) remainingLabel.textContent = '';
+                document.title = '단식타이머';
                 updateBodyStage(-1);
+                updateFloatingMiniBar();
+                updateMiniPopupContent();
                 return;
             }
 
@@ -1297,9 +1291,13 @@
             }
             if (remainingLabel) {
                 if (elapsedMs < targetMs) {
-                    remainingLabel.textContent = `남은 시간 ${formatHoursMinutes(targetMs - elapsedMs)}`;
+                    const remText = formatHoursMinutes(targetMs - elapsedMs);
+                    remainingLabel.textContent = `남은 시간 ${remText}`;
+                    document.title = `[${remText} 남음] 단식타이머`;
                 } else {
-                    remainingLabel.textContent = `목표 초과 +${formatHoursMinutes(elapsedMs - targetMs)}`;
+                    const overText = formatHoursMinutes(elapsedMs - targetMs);
+                    remainingLabel.textContent = `목표 초과 +${overText}`;
+                    document.title = `[목표 달성 +${overText}] 단식타이머`;
                 }
             }
 
@@ -1312,6 +1310,228 @@
             }
 
             updateBodyStage(elapsedMs / 3600000);
+            updateFloatingMiniBar();
+            updateMiniPopupContent();
+        }
+
+        // ==========================================
+        // 3-1. 항상 위 미니 팝업 (PIP) & 하단 플로팅 미니 바
+        // ==========================================
+        function getMiniTimerSnapshot() {
+            if (!appState.isFasting || !appState.startTime) {
+                return {
+                    active: false,
+                    badge: '대기 중',
+                    mainText: `${appState.planName} (${appState.targetHours}h)`,
+                    subText: '단식 시작 전입니다',
+                    pct: 0,
+                    clampedPct: 0
+                };
+            }
+            const elapsedMs = Math.max(0, Date.now() - appState.startTime);
+            const targetMs = appState.targetHours * 3600 * 1000;
+            const pct = Math.floor((elapsedMs / targetMs) * 100);
+            const clampedPct = Math.min(100, Math.round((elapsedMs / targetMs) * 100));
+            const isOver = elapsedMs >= targetMs;
+            return {
+                active: true,
+                badge: isOver ? '목표 달성 🎉' : '단식 진행 중',
+                mainText: isOver
+                    ? `+${formatHoursMinutes(elapsedMs - targetMs)} 초과`
+                    : `${formatHoursMinutes(targetMs - elapsedMs)} 남음`,
+                subText: `경과 ${formatDuration(elapsedMs)} / ${appState.targetHours}시간`,
+                pct,
+                clampedPct
+            };
+        }
+
+        function updateFloatingMiniBar() {
+            const bar = document.getElementById('floatingMiniBar');
+            if (!bar) return;
+
+            const shouldShow = window.scrollY > 340;
+            if (shouldShow) {
+                bar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+                bar.classList.add('translate-y-0', 'opacity-100');
+            } else {
+                bar.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                bar.classList.remove('translate-y-0', 'opacity-100');
+            }
+
+            const snap = getMiniTimerSnapshot();
+            const dot = document.getElementById('miniBarDot');
+            const statusText = document.getElementById('miniBarStatusText');
+            const pctText = document.getElementById('miniBarPctText');
+            const prog = document.getElementById('miniBarProgress');
+
+            if (dot) {
+                dot.className = snap.active
+                    ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
+                    : 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
+            }
+            if (statusText) statusText.textContent = snap.active ? `${snap.mainText} · ${appState.planName}` : snap.mainText;
+            if (pctText) pctText.textContent = `${snap.pct}%`;
+            if (prog) prog.style.width = `${snap.clampedPct}%`;
+        }
+
+        function renderPipCanvasFrame() {
+            if (!pipCanvasEl) return;
+            const ctx = pipCanvasEl.getContext('2d');
+            const w = pipCanvasEl.width;
+            const h = pipCanvasEl.height;
+            const snap = getMiniTimerSnapshot();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // 상단 상태 배지 및 달성률
+            ctx.fillStyle = snap.active ? '#34d399' : '#94a3b8';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText(`⏱ ${snap.badge}`, 28, 44);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 22px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${snap.pct}%`, w - 28, 44);
+            ctx.textAlign = 'left';
+
+            // 핵심 남은 시간 텍스트
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 42px sans-serif';
+            ctx.fillText(snap.mainText, 28, 102);
+
+            // 경과 시간 보조 텍스트
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '18px sans-serif';
+            ctx.fillText(snap.subText, 28, 136);
+
+            // 하단 진행률 바
+            const barX = 28;
+            const barY = 158;
+            const barW = w - 56;
+            const barH = 14;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(barX, barY, barW, barH);
+
+            if (snap.clampedPct > 0) {
+                const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+                grad.addColorStop(0, '#10b981');
+                grad.addColorStop(1, '#0ea5e9');
+                ctx.fillStyle = grad;
+                ctx.fillRect(barX, barY, Math.round(barW * (snap.clampedPct / 100)), barH);
+            }
+        }
+
+        function updateMiniPopupContent() {
+            if (docPipWindow && !docPipWindow.closed) {
+                const snap = getMiniTimerSnapshot();
+                const doc = docPipWindow.document;
+                const badgeEl = doc.getElementById('pipBadge');
+                const mainEl = doc.getElementById('pipMain');
+                const subEl = doc.getElementById('pipSub');
+                const pctEl = doc.getElementById('pipPct');
+                const barEl = doc.getElementById('pipBar');
+                const btnEl = doc.getElementById('pipActionBtn');
+
+                if (badgeEl) badgeEl.textContent = snap.badge;
+                if (mainEl) mainEl.textContent = snap.mainText;
+                if (subEl) subEl.textContent = snap.subText;
+                if (pctEl) pctEl.textContent = `${snap.pct}%`;
+                if (barEl) barEl.style.width = `${snap.clampedPct}%`;
+                if (btnEl) {
+                    btnEl.textContent = snap.active ? '단식 종료' : '단식 시작';
+                    btnEl.style.background = snap.active ? '#f43f5e' : '#10b981';
+                }
+            }
+            if (document.pictureInPictureElement && pipCanvasEl) {
+                renderPipCanvasFrame();
+            }
+        }
+
+        async function toggleMiniPopup() {
+            // 이미 열려 있으면 닫기
+            if (docPipWindow && !docPipWindow.closed) {
+                docPipWindow.close();
+                docPipWindow = null;
+                return;
+            }
+            if (document.pictureInPictureElement) {
+                try {
+                    await document.exitPictureInPicture();
+                } catch (e) {}
+                return;
+            }
+
+            // 1순위: 데스크톱 Chrome/Edge Document Picture-in-Picture API
+            if ('documentPictureInPicture' in window) {
+                try {
+                    docPipWindow = await window.documentPictureInPicture.requestWindow({
+                        width: 310,
+                        height: 165
+                    });
+                    const doc = docPipWindow.document;
+                    doc.body.style.cssText = 'margin:0;padding:14px 16px;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;justify-content:space-between;height:100vh;box-sizing:border-box;user-select:none;';
+                    doc.body.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                            <span id="pipBadge" style="color:#34d399;font-weight:700;">단식 진행 중</span>
+                            <span id="pipPct" style="color:#38bdf8;font-weight:800;">0%</span>
+                        </div>
+                        <div style="margin:4px 0;">
+                            <div id="pipMain" style="font-size:22px;font-weight:800;letter-spacing:-0.5px;">00:00:00</div>
+                            <div id="pipSub" style="font-size:11px;color:#94a3b8;margin-top:2px;">준비 중</div>
+                        </div>
+                        <div style="width:100%;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;margin-bottom:8px;">
+                            <div id="pipBar" style="height:100%;width:0%;background:linear-gradient(90deg,#10b981,#0ea5e9);transition:width 0.3s;"></div>
+                        </div>
+                        <button id="pipActionBtn" type="button" style="width:100%;padding:7px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:700;font-size:12px;cursor:pointer;">단식 시작</button>
+                    `;
+                    doc.getElementById('pipActionBtn').onclick = () => {
+                        handleMainAction();
+                        updateMiniPopupContent();
+                    };
+                    docPipWindow.addEventListener('pagehide', () => {
+                        docPipWindow = null;
+                    });
+                    updateMiniPopupContent();
+                    showToast('항상 위 미니 팝업 창이 열렸습니다 📌');
+                    return;
+                } catch (e) {
+                    docPipWindow = null;
+                }
+            }
+
+            // 2순위: 안드로이드 모바일/브라우저 Video Picture-in-Picture (다른 앱 위에서도 유지)
+            try {
+                if (!pipCanvasEl) {
+                    pipCanvasEl = document.createElement('canvas');
+                    pipCanvasEl.width = 480;
+                    pipCanvasEl.height = 196;
+                }
+                renderPipCanvasFrame();
+
+                if (!pipVideoEl) {
+                    pipVideoEl = document.createElement('video');
+                    pipVideoEl.muted = true;
+                    pipVideoEl.playsInline = true;
+                    pipVideoEl.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
+                    document.body.appendChild(pipVideoEl);
+                }
+
+                if (!pipVideoEl.srcObject && typeof pipCanvasEl.captureStream === 'function') {
+                    pipVideoEl.srcObject = pipCanvasEl.captureStream(2);
+                }
+
+                if (pipVideoEl.srcObject && typeof pipVideoEl.requestPictureInPicture === 'function') {
+                    await pipVideoEl.play();
+                    await pipVideoEl.requestPictureInPicture();
+                    showToast('미니 팝업 실행! 홈 버튼을 눌러 다른 앱을 열어도 타이머가 유지됩니다 📱');
+                    return;
+                }
+            } catch (e) {
+                // PIP 미지원/차단 시 하단 플로팅 바로 안내
+            }
+
+            showToast('이 브라우저에서는 외부 PIP 팝업이 제한됩니다. 스크롤 시 하단 미니 바를 이용해 주세요.', true);
         }
 
         function updateBodyStage(elapsedHours) {
@@ -1342,31 +1562,32 @@
                     title: '혈당 및 인슐린 수치 안정화 (0~4시간)',
                     desc: '마지막 식사의 영양소를 흡수하고 소화하는 단계입니다. 인슐린 수치가 서서히 내려가기 시작합니다.'
                 };
-            } else if (elapsedHours >= 4 && elapsedHours < 12) {
-                activeLevel = 2;
-                stageInfo = {
-                    badge: '2단계 · 글리코겐 소모',
-                    icon: '⚡',
-                    title: '혈당 정상화 및 글리코겐 에너지 전환 (4~12시간)',
-                    desc: '위장이 비워지고 간에 저장된 글리코겐을 에너지원으로 사용합니다. 수분을 충분히 섭취해 주세요.'
-                };
-            } else if (elapsedHours >= 12 && elapsedHours < 16) {
-                activeLevel = 3;
-                stageInfo = {
-                    badge: '3단계 · 지방 연소',
-                    icon: '🔥',
-                    title: '체지방 연소 및 초기 케토시스 진입 (12~16시간)',
-                    desc: '글리코겐이 소진되면서 체지방을 분해해 에너지원으로 본격 활용하는 지방 연소 골든타임입니다.'
-                };
-            } else if (elapsedHours >= 16) {
-                activeLevel = 4;
-                stageInfo = {
-                    badge: '4단계 · 자가포식',
-                    icon: '✨',
-                    title: '세포 재생 및 자가포식(Autophagy) 활성화 (16시간+)',
-                    desc: '오래된 세포 성분을 정화하고 성장호르몬 분비가 촉진되어 대사 효율과 세포 회복이 극대화됩니다.'
-                };
+        async function triggerNativePwaInstall() {
+            if (!deferredInstallPrompt) {
+                openInstallModal();
+                return;
             }
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            try {
+                await promptEvent.prompt();
+                const choiceResult = await promptEvent.userChoice;
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    document.getElementById('pwaNativeInstallBtn')?.classList.add('hidden');
+                    dismissPwaBanner();
+                }
+            } catch (e) {
+                showToast('브라우저 메뉴(⋮)에서 "홈 화면에 추가"를 눌러 설치해 주세요.', true);
+            }
+        }
+
+        function buildCleanHtmlSnapshot() {
+            const clone = document.documentElement.cloneNode(true);
+            clone.querySelectorAll('link[rel="manifest"]').forEach(el => el.remove());
+            const modalIcon = clone.querySelector('#installModalAppIcon');
+            if (modalIcon) modalIcon.removeAttribute('src');
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
 
             if (badge) badge.textContent = stageInfo.badge;
             if (icon) icon.textContent = stageInfo.icon;
@@ -2104,14 +2325,28 @@
                 openInstallModal();
                 return;
             }
-            deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.then((choiceResult) => {
-                if (choiceResult && choiceResult.outcome === 'accepted') {
-                    deferredInstallPrompt = null;
-                    document.getElementById('pwaNativeInstallBtn')?.classList.add('hidden');
-                    dismissPwaBanner();
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            document.getElementById('pwaNativeInstallBtn')?.classList.add('hidden');
+            dismissPwaBanner();
+
+            try {
+                const promptResult = promptEvent.prompt();
+                if (promptResult && typeof promptResult.catch === 'function') {
+                    promptResult.catch(() => {
+                        openInstallModal();
+                    });
                 }
-            }).catch(() => {});
+                if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
+                    promptEvent.userChoice.then((choiceResult) => {
+                        if (choiceResult && choiceResult.outcome !== 'accepted') {
+                            showToast("브라우저 메뉴(⋮)에서 '홈 화면에 추가'로도 설치할 수 있습니다.");
+                        }
+                    }).catch(() => {});
+                }
+            } catch (e) {
+                openInstallModal();
+            }
         }
 
         function buildCleanHtmlSnapshot() {
@@ -2192,12 +2427,21 @@
             document.body.removeChild(ta);
         }
 
+        function buildCompactSvgIconDataUrl() {
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">'
+                + '<rect width="192" height="192" rx="42" fill="#10b981"/>'
+                + '<rect x="84" y="28" width="24" height="10" rx="4" fill="#fff"/>'
+                + '<rect x="92" y="36" width="8" height="12" fill="#fff"/>'
+                + '<circle cx="96" cy="104" r="52" fill="none" stroke="#fff" stroke-width="10"/>'
+                + '<path d="M96 104V74M96 104l22 12" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'
+                + '</svg>';
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
         function initPwaSupport() {
             let icon192 = '';
-            let icon512 = '';
             try {
                 icon192 = generateAppIconDataUrl(192);
-                icon512 = generateAppIconDataUrl(512);
 
                 const appleLink = document.getElementById('appleTouchIconLink');
                 const favLink = document.getElementById('faviconLink');
@@ -2228,9 +2472,18 @@
             });
 
             try {
+                // 안드로이드 WebAPK 크래시 방지를 위해 대용량 PNG 대신 초경량 SVG 아이콘 사용
+                const lightweightSvgIcon = 'data:image/svg+xml,' + encodeURIComponent(
+                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+                    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>' +
+                    '<rect width="512" height="512" rx="112" fill="url(#g)"/>' +
+                    '<rect x="224" y="88" width="64" height="26" rx="10" fill="#fff"/>' +
+                    '<circle cx="256" cy="276" r="136" fill="none" stroke="#fff" stroke-width="26"/>' +
+                    '<path d="M256 276V196M256 276L314 310" stroke="#fff" stroke-width="24" stroke-linecap="round"/>' +
+                    '</svg>'
+                );
                 const startUrl = window.location.href.split('#')[0];
                 const manifest = {
-                    id: startUrl,
                     name: '단식타이머',
                     short_name: '단식타이머',
                     description: '호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단 분석 앱',
@@ -2239,10 +2492,10 @@
                     orientation: 'portrait',
                     background_color: '#f8fafc',
                     theme_color: '#10b981',
-                    icons: icon192 && icon512 ? [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ] : []
+                    icons: [
+                        { src: lightweightSvgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+                        { src: lightweightSvgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
+                    ]
                 };
                 const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
                 const link = document.createElement('link');
@@ -2897,6 +3150,236 @@
         // ==========================================
         // 12. 앱 초기화 및 생명주기 이벤트
         // ==========================================
+        // 12. 항상 위 미니 팝업 (PIP) & 플로팅 미니 바
+        // ==========================================
+        function getMiniTimerSnapshot() {
+            if (!appState.isFasting || !appState.startTime) {
+                return {
+                    isFasting: false,
+                    planName: appState.planName,
+                    statusText: '대기 중',
+                    mainTimeText: `${appState.targetHours}:00:00`,
+                    subLabel: `목표 ${appState.targetHours}시간 · 시작 전`,
+                    percent: 0,
+                    clampedRatio: 0,
+                    isOverTarget: false
+                };
+            }
+            const elapsedMs = Math.max(0, Date.now() - appState.startTime);
+            const targetMs = appState.targetHours * 3600 * 1000;
+            const rawRatio = elapsedMs / targetMs;
+            const clampedRatio = Math.min(1, rawRatio);
+            const percent = Math.floor(rawRatio * 100);
+            const isOverTarget = elapsedMs >= targetMs;
+
+            return {
+                isFasting: true,
+                planName: appState.planName,
+                statusText: isOverTarget ? '목표 달성!' : '단식 진행 중',
+                mainTimeText: isOverTarget
+                    ? `+${formatDuration(elapsedMs - targetMs)}`
+                    : formatDuration(targetMs - elapsedMs),
+                subLabel: isOverTarget
+                    ? `목표 초과 · 총 ${formatHoursMinutes(elapsedMs)}`
+                    : `남은 시간 · 경과 ${formatHoursMinutes(elapsedMs)}`,
+                percent,
+                clampedRatio,
+                isOverTarget
+            };
+        }
+
+        function updateFloatingMiniBar() {
+            const bar = document.getElementById('floatingMiniBar');
+            if (!bar) return;
+
+            const shouldShow = appState.isFasting && window.scrollY > 280;
+            if (!shouldShow) {
+                bar.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+                bar.classList.remove('translate-y-0', 'opacity-100');
+                return;
+            }
+
+            const snap = getMiniTimerSnapshot();
+            const remEl = document.getElementById('miniBarRemaining');
+            const pctEl = document.getElementById('miniBarPercent');
+            const progEl = document.getElementById('miniBarProgress');
+
+            if (remEl) {
+                remEl.textContent = snap.isOverTarget
+                    ? `목표 초과 ${snap.mainTimeText}`
+                    : `남은 시간 ${snap.mainTimeText}`;
+            }
+            if (pctEl) pctEl.textContent = `${snap.percent}%`;
+            if (progEl) progEl.style.width = `${Math.round(snap.clampedRatio * 100)}%`;
+
+            bar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+            bar.classList.add('translate-y-0', 'opacity-100');
+        }
+
+        function renderPipCanvas() {
+            const canvas = document.getElementById('pipCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const snap = getMiniTimerSnapshot();
+
+            // 다크 카드 배경
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            // 상단 플랜 & 달성률
+            ctx.fillStyle = snap.isFasting ? '#34d399' : '#94a3b8';
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillText(`● ${snap.planName} · ${snap.statusText}`, 20, 32);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${snap.percent}%`, w - 20, 32);
+            ctx.textAlign = 'left';
+
+            // 중앙 남은 시간(또는 초과 시간)
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '800 44px monospace, sans-serif';
+            ctx.fillText(snap.mainTimeText, 20, 84);
+
+            // 하단 안내 문구
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '14px sans-serif';
+            ctx.fillText(snap.subLabel, 20, 112);
+
+            // 하단 진행률 막대
+            const barX = 20;
+            const barY = 126;
+            const barW = w - 40;
+            const barH = 10;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(barX, barY, barW, barH);
+
+            if (snap.clampedRatio > 0) {
+                const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+                grad.addColorStop(0, '#10b981');
+                grad.addColorStop(1, '#0ea5e9');
+                ctx.fillStyle = grad;
+                ctx.fillRect(barX, barY, Math.max(8, Math.round(barW * snap.clampedRatio)), barH);
+            }
+        }
+
+        function syncMiniPopupContent() {
+            if (pipStreamActive) {
+                renderPipCanvas();
+            }
+            if (docPipWindow && !docPipWindow.closed) {
+                const snap = getMiniTimerSnapshot();
+                const doc = docPipWindow.document;
+                const statusEl = doc.getElementById('pipDocStatus');
+                const timeEl = doc.getElementById('pipDocTime');
+                const subEl = doc.getElementById('pipDocSub');
+                const pctEl = doc.getElementById('pipDocPct');
+                const barEl = doc.getElementById('pipDocBar');
+                const btnEl = doc.getElementById('pipDocActionBtn');
+
+                if (statusEl) statusEl.textContent = `${snap.planName} · ${snap.statusText}`;
+                if (timeEl) timeEl.textContent = snap.mainTimeText;
+                if (subEl) subEl.textContent = snap.subLabel;
+                if (pctEl) pctEl.textContent = `${snap.percent}%`;
+                if (barEl) barEl.style.width = `${Math.round(snap.clampedRatio * 100)}%`;
+                if (btnEl) {
+                    btnEl.textContent = snap.isFasting ? '종료' : '시작';
+                    btnEl.style.background = snap.isFasting ? '#f43f5e' : '#10b981';
+                }
+            }
+        }
+
+        async function openDocumentPip() {
+            if (docPipWindow && !docPipWindow.closed) {
+                docPipWindow.focus();
+                return true;
+            }
+            const pipWin = await window.documentPictureInPicture.requestWindow({
+                width: 300,
+                height: 155
+            });
+            docPipWindow = pipWin;
+            pipWin.document.body.style.cssText = 'margin:0;padding:14px 16px;background:#0f172a;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;display:flex;flex-direction:column;justify-content:space-between;height:100vh;box-sizing:border-box;user-select:none;';
+            pipWin.document.body.innerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <span id="pipDocStatus" style="font-size:12px;font-weight:700;color:#34d399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">16:8 표준</span>
+                    <span id="pipDocPct" style="font-size:12px;font-weight:800;color:#38bdf8;">0%</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0;">
+                    <div>
+                        <div id="pipDocTime" style="font-size:30px;font-weight:800;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;line-height:1.1;">00:00:00</div>
+                        <div id="pipDocSub" style="font-size:11px;color:#94a3b8;margin-top:3px;">남은 시간</div>
+                    </div>
+                    <button id="pipDocActionBtn" type="button" style="border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;color:#fff;background:#10b981;cursor:pointer;flex-shrink:0;">시작</button>
+                </div>
+                <div style="width:100%;height:6px;background:#1e293b;border-radius:999px;overflow:hidden;">
+                    <div id="pipDocBar" style="width:0%;height:100%;background:linear-gradient(90deg,#10b981,#0ea5e9);border-radius:999px;transition:width 0.4s;"></div>
+                </div>
+            `;
+            const actionBtn = pipWin.document.getElementById('pipDocActionBtn');
+            if (actionBtn) {
+                actionBtn.addEventListener('click', () => {
+                    window.focus();
+                    handleMainAction();
+                    syncMiniPopupContent();
+                });
+            }
+            pipWin.addEventListener('pagehide', () => {
+                docPipWindow = null;
+            });
+            syncMiniPopupContent();
+            return true;
+        }
+
+        async function openVideoCanvasPip() {
+            const canvas = document.getElementById('pipCanvas');
+            const video = document.getElementById('pipVideo');
+            if (!canvas || !video || !canvas.captureStream || !video.requestPictureInPicture) {
+                throw new Error('PIP_UNSUPPORTED');
+            }
+
+            if (document.pictureInPictureElement === video) {
+                await document.exitPictureInPicture();
+                pipStreamActive = false;
+                return;
+            }
+
+            renderPipCanvas();
+            if (!video.srcObject) {
+                video.srcObject = canvas.captureStream(2);
+            }
+            await video.play();
+            await video.requestPictureInPicture();
+            pipStreamActive = true;
+            video.addEventListener('leavepictureinpicture', () => {
+                pipStreamActive = false;
+            }, { once: true });
+        }
+
+        async function openMiniPopup() {
+            try {
+                if ('documentPictureInPicture' in window) {
+                    await openDocumentPip();
+                    showToast('항상 위 미니 팝업 창이 열렸습니다! 📌');
+                    return;
+                }
+                await openVideoCanvasPip();
+                showToast('다른 앱 위에도 떠있는 미니 팝업(PIP)이 실행되었습니다! 📌');
+            } catch (e) {
+                if (window.self !== window.top) {
+                    showToast('내장 화면(iframe)에서는 미니 팝업이 제한됩니다. 우측 상단 [새 창 열기] 후 이용해 주세요.', true);
+                } else {
+                    showToast('이 브라우저에서는 미니 팝업(PIP)을 지원하지 않습니다. Chrome 또는 삼성 인터넷을 이용해 주세요.', true);
+                }
+            }
+        }
+
+        // ==========================================
+        // 13. 앱 초기화 및 생명주기 이벤트
+        // ==========================================
         document.addEventListener('DOMContentLoaded', () => {
             initTheme();
             checkEmbedMode();
@@ -2915,6 +3398,9 @@
 
             checkStartReminderTick();
             reminderCheckInterval = setInterval(checkStartReminderTick, 15000);
+
+            window.addEventListener('scroll', updateFloatingMiniBar, { passive: true });
+            updateFloatingMiniBar();
 
             document.addEventListener('visibilitychange', () => {
                 if (!document.hidden) {
