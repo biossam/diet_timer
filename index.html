@@ -2,14 +2,17 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <!-- 모바일 홈 화면 추가(PWA) 및 상태바 최적화 메타태그 -->
     <meta id="themeColorMeta" name="theme-color" content="#10b981">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="단식타이머">
+    <meta name="application-name" content="단식타이머">
     <meta name="description" content="호르몬 주기 맞춤 간헐적 단식 타이머 및 식단·눈바디 기록 앱">
+    <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="faviconLink" rel="icon" type="image/png" href="">
     <title>단식타이머</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -94,6 +97,29 @@
             <button type="button" onclick="openStandaloneWindow()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shrink-0 transition">
                 새 창 열기
             </button>
+        </div>
+    </div>
+
+    <!-- 모바일 원클릭 앱 설치 유도 배너 (브라우저 설치 가능 감지 시 자동 표시) -->
+    <div id="pwaInstallBanner" class="hidden max-w-lg w-full mx-auto px-4 pt-4">
+        <div class="p-3.5 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white shadow-lg border border-slate-700/80 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shrink-0 shadow">
+                    <i class="fa-solid fa-stopwatch text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="font-bold text-xs sm:text-sm truncate">단식타이머 앱 설치</p>
+                    <p class="text-[11px] text-slate-300 truncate">홈 화면에 추가해 전체화면 앱으로 사용하세요</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="triggerNativePwaInstall()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-extrabold transition">
+                    설치
+                </button>
+                <button type="button" onclick="dismissPwaBanner()" class="w-7 h-7 rounded-lg text-slate-400 hover:text-white flex items-center justify-center transition" aria-label="설치 배너 닫기">
+                    <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+            </div>
         </div>
     </div>
 
@@ -638,9 +664,36 @@
 
             <!-- 앱 정보 카드 -->
             <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600/50 flex items-center gap-3.5 mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 shrink-0">
-                    <i class="fa-solid fa-stopwatch text-2xl"></i>
+                <img id="installModalAppIcon" src="" alt="단식타이머 앱 아이콘" class="w-12 h-12 rounded-2xl shadow-md shadow-emerald-500/20 shrink-0 bg-emerald-500">
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">스마트폰 홈 화면 단독 앱(PWA) 설치 지원</p>
                 </div>
+            </div>
+
+            <!-- 카카오톡/인앱 브라우저 안내 -->
+            <div id="inAppBrowserWarning" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                <strong class="font-bold block mb-1"><i class="fa-solid fa-compass mr-1"></i>외부 브라우저에서 열어주세요</strong>
+                현재 카카오톡·SNS 인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 상단/하단 <strong>[⋮ / 공유] → '다른 브라우저(Chrome/Safari)로 열기'</strong>를 누른 뒤 설치해 주세요.
+            </div>
+
+            <!-- 이미 앱 모드로 실행 중 안내 -->
+            <div id="alreadyInstalledBadge" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+                <span>현재 홈 화면 단독 앱 모드로 실행 중입니다!</span>
+            </div>
+
+            <!-- 원클릭 PWA 설치 버튼 -->
+            <button type="button" id="pwaNativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3.5 mb-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>지금 바로 스마트폰에 앱 설치하기</span>
+            </button>
+
+            <!-- 구글 사이트/iframe 안내 -->
+            <div id="installIframeTip" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+                <strong class="font-bold block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>내장 화면(iframe) 안내</strong>
+                현재 내장 프레임 안에서는 직접 앱 설치 팝업이 제한됩니다. <strong>GitHub Pages / Netlify</strong> 등 독립 웹 주소로 접속하시면 주소창 없는 단독 앱으로 설치됩니다.
+            </div>
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">홈 화면 앱 설치 및 단일 파일 다운로드 지원</p>
@@ -1956,19 +2009,72 @@
         // ==========================================
         // 9. 앱 설치(PWA) 및 단일 파일 다운로드
         // ==========================================
+        function generateAppIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // 에메랄드-틸 그라데이션 배경
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#10b981');
+            grad.addColorStop(1, '#0d9488');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            // 중앙 스톱워치 아이콘 드로잉
+            const cx = size * 0.5;
+            const cy = size * 0.54;
+            const r = size * 0.27;
+            ctx.strokeStyle = '#ffffff';
+            ctx.fillStyle = '#ffffff';
+            ctx.lineCap = 'round';
+
+            // 상단 용두(버튼)
+            ctx.fillRect(cx - size * 0.055, cy - r - size * 0.095, size * 0.11, size * 0.045);
+            ctx.fillRect(cx - size * 0.022, cy - r - size * 0.055, size * 0.044, size * 0.055);
+
+            // 시계 원형 테두리
+            ctx.lineWidth = size * 0.045;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 시계 바늘
+            ctx.lineWidth = size * 0.04;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx, cy - r * 0.56);
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + r * 0.44, cy + r * 0.24);
+            ctx.stroke();
+
+            return canvas.toDataURL('image/png');
+        }
+
         function openInstallModal() {
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const alreadyBadge = document.getElementById('alreadyInstalledBadge');
             const nativeBtn = document.getElementById('pwaNativeInstallBtn');
             const iframeTip = document.getElementById('installIframeTip');
+            const inAppWarn = document.getElementById('inAppBrowserWarning');
 
+            const ua = navigator.userAgent || '';
+            const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+
+            if (inAppWarn) inAppWarn.classList.toggle('hidden', !isInApp || isStandalone);
             if (alreadyBadge) alreadyBadge.classList.toggle('hidden', !isStandalone);
             if (nativeBtn) nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandalone);
             if (iframeTip) iframeTip.classList.toggle('hidden', window.self === window.top);
 
-            const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
             switchInstallTab(isIos ? 'ios' : 'android');
             openModal('installModal');
+        }
+
+        function dismissPwaBanner() {
+            const banner = document.getElementById('pwaInstallBanner');
+            if (banner) banner.classList.add('hidden');
         }
 
         function switchInstallTab(os) {
@@ -1994,12 +2100,17 @@
         }
 
         function triggerNativePwaInstall() {
-            if (!deferredInstallPrompt) return;
+            if (!deferredInstallPrompt) {
+                openInstallModal();
+                return;
+            }
             deferredInstallPrompt.prompt();
-            deferredInstallPrompt.userChoice.then(() => {
-                deferredInstallPrompt = null;
-                const nativeBtn = document.getElementById('pwaNativeInstallBtn');
-                if (nativeBtn) nativeBtn.classList.add('hidden');
+            deferredInstallPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                    document.getElementById('pwaNativeInstallBtn')?.classList.add('hidden');
+                    dismissPwaBanner();
+                }
             }).catch(() => {});
         }
 
@@ -2082,27 +2193,61 @@
         }
 
         function initPwaSupport() {
+            let icon192 = '';
+            let icon512 = '';
+            try {
+                icon192 = generateAppIconDataUrl(192);
+                icon512 = generateAppIconDataUrl(512);
+
+                const appleLink = document.getElementById('appleTouchIconLink');
+                const favLink = document.getElementById('faviconLink');
+                const modalIcon = document.getElementById('installModalAppIcon');
+                if (appleLink) appleLink.href = icon192;
+                if (favLink) favLink.href = icon192;
+                if (modalIcon) modalIcon.src = icon192;
+            } catch (e) {
+                // Canvas 생성 예외 무시
+            }
+
             window.addEventListener('beforeinstallprompt', (e) => {
                 e.preventDefault();
                 deferredInstallPrompt = e;
-                const nativeBtn = document.getElementById('pwaNativeInstallBtn');
-                if (nativeBtn) nativeBtn.classList.remove('hidden');
+                const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+                if (!isStandalone) {
+                    document.getElementById('pwaNativeInstallBtn')?.classList.remove('hidden');
+                    document.getElementById('pwaInstallBanner')?.classList.remove('hidden');
+                }
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                document.getElementById('pwaNativeInstallBtn')?.classList.add('hidden');
+                document.getElementById('pwaInstallBanner')?.classList.add('hidden');
+                document.getElementById('alreadyInstalledBadge')?.classList.remove('hidden');
+                showToast("'단식타이머' 앱이 홈 화면에 설치되었습니다! 🎉");
             });
 
             try {
+                const startUrl = window.location.href.split('#')[0];
                 const manifest = {
+                    id: startUrl,
                     name: '단식타이머',
                     short_name: '단식타이머',
-                    start_url: '.',
+                    description: '호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단 분석 앱',
+                    start_url: startUrl,
                     display: 'standalone',
+                    orientation: 'portrait',
                     background_color: '#f8fafc',
-                    theme_color: '#10b981'
+                    theme_color: '#10b981',
+                    icons: icon192 && icon512 ? [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ] : []
                 };
-                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
                 const link = document.createElement('link');
                 link.rel = 'manifest';
-                link.href = manifestUrl;
+                link.href = manifestDataUrl;
                 document.head.appendChild(link);
             } catch (e) {
                 // 샌드박스 환경 무시
