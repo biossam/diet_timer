@@ -13,6 +13,7 @@
     <meta name="description" content="호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단·눈바디 기록 앱">
     <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="">
     <link id="faviconLink" rel="icon" type="image/png" href="">
+    <link id="manifestLink" rel="manifest" href="./manifest.json">
     <title>단식타이머</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -496,6 +497,88 @@
                     <span id="geminiKeyStatusBadge" class="text-[11px] text-slate-400">기본 AI 분석 모드</span>
                     <button type="button" onclick="toggleGeminiKeyBox()" class="text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline">
                         🔑 API 키 설정
+                    </button>
+                </div>
+
+                <div id="geminiKeyConfigBox" class="hidden p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 space-y-2">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-300 leading-relaxed">
+                        GitHub Pages 등 외부 사이트에서 AI 분석을 쓰려면 <strong>Google AI Studio</strong> 무료 API 키를 1회 입력해 주세요. (내 기기에만 저장)
+                    </p>
+                    <div class="flex gap-1.5">
+                        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... API 키 붙여넣기" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs focus:outline-none focus:border-violet-500">
+                        <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shrink-0">저장</button>
+                    </div>
+                </div>
+
+                <!-- 분석 중 로딩 표시 -->
+                <div id="nutritionLoadingBox" class="hidden p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-500/10 border border-violet-200/70 dark:border-violet-500/30 text-center space-y-1.5">
+                    <i class="fa-solid fa-spinner fa-spin text-violet-600 dark:text-violet-400 text-lg"></i>
+                    <p class="text-xs font-bold text-violet-800 dark:text-violet-200">AI가 음식과 식단표 영양소를 계산하고 있습니다...</p>
+                    <p class="text-[11px] text-slate-400">칼로리, 탄수화물·단백질·지방 비율 분석 중</p>
+                </div>
+
+                <!-- 분석 결과 표시 영역 -->
+                <div id="nutritionResultBox" class="hidden"></div>
+            </div>
+
+            <!-- 카테고리 및 메모 입력 -->
+            <div class="space-y-3 mb-5">
+                <div>
+                    <p class="text-xs font-semibold text-slate-500 mb-1.5">기록 종류</p>
+                    <div class="flex gap-2">
+                        <button type="button" id="catMealBtn" onclick="setPhotoCategory('식단 기록')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-violet-500 text-white transition">식단 기록</button>
+                        <button type="button" id="catBodyBtn" onclick="setPhotoCategory('눈바디 체크')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">눈바디 체크</button>
+                    </div>
+                </div>
+                <div>
+                    <label for="photoMemoInput" class="block text-xs font-semibold text-slate-500 mb-1.5">한 줄 메모 (선택)</label>
+                    <input type="text" id="photoMemoInput" maxlength="40" placeholder="예: 단식 후 첫 보식 샐러드와 닭가슴살" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-violet-500">
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('photoModal')" class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-sm">취소</button>
+                <button type="button" id="savePhotoBtn" onclick="savePhotoEntry()" disabled class="flex-1 py-3 rounded-xl bg-violet-500 disabled:opacity-40 text-white font-semibold text-sm hover:bg-violet-600 transition">저장하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 사진 상세 보기 및 AI 재분석 모달 -->
+    <div id="photoDetailModal" class="app-modal fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('photoDetailModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="relative bg-slate-900">
+                <img id="detailPhotoImg" src="" alt="상세 사진" class="w-full max-h-72 object-contain mx-auto">
+                <button type="button" onclick="closeModal('photoDetailModal')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center backdrop-blur-sm" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span id="detailPhotoBadge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-violet-50 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300">식단 기록</span>
+                    <span id="detailPhotoDate" class="text-xs text-slate-400"></span>
+                </div>
+                <p id="detailPhotoMemo" class="text-sm font-medium text-slate-700 dark:text-slate-200"></p>
+
+                <!-- 저장된 또는 새로 분석된 영양소 카드 -->
+                <div id="detailNutritionBox" class="hidden"></div>
+
+                <button type="button" id="detailAnalyzeBtn" onclick="analyzeExistingPhotoNutrition()" class="w-full py-2.5 px-4 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI 영양소 자동 분석하기</span>
+                </button>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="deleteCurrentPhoto()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-100 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i>삭제
+                    </button>
+                    <button type="button" onclick="closeModal('photoDetailModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">
+                        닫기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 앱 설치 안내 모달 -->
     <div id="installModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('installModal')">
         <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
@@ -560,6 +643,29 @@
                     <p>3. 메뉴를 내려 <strong>'홈 화면에 추가'</strong> → 우측 상단 <strong>'추가'</strong>를 누르면 앱처럼 실행됩니다.</p>
                 </div>
             </div>
+
+            <!-- GitHub Pages 관리자용: 원클릭 앱 설치 팝업 활성화 파일 복사 -->
+            <details class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700 group">
+                <summary class="text-xs font-bold text-slate-500 dark:text-slate-400 cursor-pointer select-none flex items-center justify-between hover:text-emerald-600 dark:hover:text-emerald-400 transition">
+                    <span><i class="fa-solid fa-gear mr-1"></i>크롬 원클릭 설치 팝업 활성화 설정 (GitHub용)</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition-transform"></i>
+                </summary>
+                <div class="mt-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/40 space-y-2.5 text-xs text-slate-600 dark:text-slate-300">
+                    <p class="text-[11px] leading-relaxed">
+                        안드로이드 크롬에서 <strong>'단식타이머 앱 설치'</strong> 원클릭 팝업이 뜨게 하려면 GitHub 저장소(<code>diet_timer</code>)에 아래 2개 파일을 추가해 주세요.
+                    </p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="copyManifestJson()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>manifest.json 복사</span>
+                        </button>
+                        <button type="button" onclick="copyServiceWorkerJs()" class="py-2 px-2.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-[11px] text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>sw.js 복사</span>
+                        </button>
+                    </div>
+                </div>
+            </details>
         </div>
     </div>
 
@@ -652,115 +758,6 @@
         </div>
     </div>
 
-    <!-- 앱 설치 및 다운로드 모달 -->
-    <div id="installModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('installModal')">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-lg flex items-center gap-2">
-                    <i class="fa-solid fa-mobile-screen-button text-emerald-500"></i>
-                    <span>앱으로 다운로드 · 설치</span>
-                </h3>
-                <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <!-- 앱 정보 카드 -->
-            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600/50 flex items-center gap-3.5 mb-4">
-                <img id="installModalAppIcon" src="" alt="단식타이머 앱 아이콘" class="w-12 h-12 rounded-2xl shadow-md shadow-emerald-500/20 shrink-0 bg-emerald-500">
-                <div class="min-w-0 flex-1">
-                    <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">스마트폰 홈 화면 단독 앱(PWA) 설치 지원</p>
-                </div>
-            </div>
-
-            <!-- 카카오톡/인앱 브라우저 안내 -->
-            <div id="inAppBrowserWarning" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
-                <strong class="font-bold block mb-1"><i class="fa-solid fa-compass mr-1"></i>외부 브라우저에서 열어주세요</strong>
-                현재 카카오톡·SNS 인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 상단/하단 <strong>[⋮ / 공유] → '다른 브라우저(Chrome/Safari)로 열기'</strong>를 누른 뒤 설치해 주세요.
-            </div>
-
-            <!-- 이미 앱 모드로 실행 중 안내 -->
-            <div id="alreadyInstalledBadge" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
-                <i class="fa-solid fa-circle-check text-sm"></i>
-                <span>현재 홈 화면 단독 앱 모드로 실행 중입니다!</span>
-            </div>
-
-            <!-- 원클릭 PWA 설치 버튼 -->
-            <button type="button" id="pwaNativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3.5 mb-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
-                <i class="fa-solid fa-download"></i>
-                <span>지금 바로 스마트폰에 앱 설치하기</span>
-            </button>
-
-            <!-- 구글 사이트/iframe 안내 -->
-            <div id="installIframeTip" class="hidden mb-4 p-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
-                <strong class="font-bold block mb-0.5"><i class="fa-solid fa-lightbulb mr-1"></i>내장 화면(iframe) 안내</strong>
-                현재 내장 프레임 안에서는 직접 앱 설치 팝업이 제한됩니다. <strong>GitHub Pages / Netlify</strong> 등 독립 웹 주소로 접속하시면 주소창 없는 단독 앱으로 설치됩니다.
-            </div>
-
-            <!-- 스마트폰 홈 화면에 추가하기 OS별 가이드 -->
-            <div class="mb-5">
-                <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">📱 스마트폰 홈 화면에 앱 아이콘 추가하기</p>
-                <div class="flex gap-1.5 mb-3 p-1 rounded-xl bg-slate-100 dark:bg-slate-700">
-                    <button type="button" id="installTabAndroid" onclick="switchInstallTab('android')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm transition">
-                        <i class="fa-brands fa-android text-emerald-500 mr-1"></i>안드로이드
-                    </button>
-                    <button type="button" id="installTabIos" onclick="switchInstallTab('ios')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 transition">
-                        <i class="fa-brands fa-apple mr-1"></i>아이폰 (iOS)
-                    </button>
-                </div>
-
-                <div id="installGuideAndroid" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
-                    <p>1. <strong>크롬(Chrome)</strong> 또는 <strong>삼성 인터넷</strong>으로 사이트를 엽니다.</p>
-                    <p>2. 화면 우측 상단 <strong>메뉴 (⋮)</strong> 또는 하단 <strong>메뉴 (≡)</strong>를 누릅니다.</p>
-                    <p>3. <strong>'앱 설치'</strong> 또는 <strong>'홈 화면에 추가'</strong>를 선택하면 바탕화면에 앱이 설치됩니다.</p>
-                </div>
-
-                <div id="installGuideIos" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
-                    <p>1. 반드시 아이폰 기본 브라우저인 <strong>Safari(사파리)</strong>로 사이트를 엽니다.</p>
-                    <p>2. 화면 하단 중앙의 <strong>공유 버튼 (<i class="fa-solid fa-arrow-up-from-bracket text-sky-500"></i>)</strong>을 누릅니다.</p>
-                    <p>3. 메뉴를 내려 <strong>'홈 화면에 추가'</strong> → 우측 상단 <strong>'추가'</strong>를 누르면 앱처럼 실행됩니다.</p>
-                </div>
-            </div>
-
-            <!-- 앱 파일 직접 다운로드 -->
-            <div class="pt-4 border-t border-slate-100 dark:border-slate-700">
-                <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-1.5">💾 단일 앱 파일 내 기기에 저장하기</p>
-                <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
-                    기기 저장소에 바로 저장해 브라우저로 열거나, GitHub Pages / Netlify Drop 등에 올려 나만의 독립 PWA 앱으로 설치할 수 있습니다.
-                </p>
-                <button type="button" onclick="downloadAppHtmlFile()" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-file-arrow-down"></i>
-                    <span>앱 파일 다운로드 (FastTrack_App.html)</span>
-                </button>
-
-                <!-- 모바일 공유 저장 & 내장 화면(iframe) 차단 우회 버튼 -->
-                <div class="grid grid-cols-2 gap-2 mt-2">
-                    <button type="button" onclick="shareAppHtmlFile()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i class="fa-solid fa-share-nodes text-emerald-500"></i>
-                        <span>공유 / 파일 저장</span>
-                    </button>
-                    <button type="button" onclick="copyAppHtmlCode()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                        <i class="fa-regular fa-copy text-emerald-500"></i>
-                        <span>앱 코드 전체 복사</span>
-                    </button>
-                </div>
-
-                <!-- iframe 다운로드 차단 시 안내 박스 -->
-                <div id="downloadBlockedHint" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-[11px] text-rose-700 dark:text-rose-200 leading-relaxed">
-                    <strong class="font-bold block mb-0.5"><i class="fa-solid fa-triangle-exclamation mr-1"></i>다운로드가 시작되지 않았나요?</strong>
-                    구글 사이트 임베드나 미리보기 창(iframe) 보안 정책으로 파일 다운로드가 차단될 수 있습니다. 위 <strong>[앱 코드 전체 복사]</strong>를 눌러 <code>index.html</code>로 저장하거나, 스마트폰 브라우저 메뉴에서 <strong>'홈 화면에 추가'</strong>를 이용해 주세요.
-                </div>
-
-                <!-- 수동 복사 폴백 영역 -->
-                <div id="appCodeFallbackBox" class="hidden mt-3 space-y-1.5">
-                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">복사된 앱 HTML 코드 (수동 선택 가능):</p>
-                    <textarea id="appCodeFallbackTextarea" rows="3" readonly class="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] font-mono text-slate-600 dark:text-slate-300 focus:outline-none"></textarea>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- 단식 시작 시간 알리미 설정 모달 -->
     <div id="reminderModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('reminderModal')">
         <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
@@ -812,6 +809,30 @@
                 <button type="button" onclick="saveReminderSettings()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-sm transition">저장하기</button>
             </div>
         </div>
+    </div>
+
+    <!-- 화면 내 드래그 가능한 미니 타이머 팝업 (모든 모바일 브라우저 지원) -->
+    <div id="inAppMiniPopup" class="hidden fixed bottom-20 right-4 w-64 bg-slate-900/95 text-white p-3.5 rounded-2xl shadow-2xl border border-slate-700/90 z-40 select-none touch-none">
+        <div id="inAppMiniPopupHeader" class="flex items-center justify-between gap-2 mb-1.5 cursor-move">
+            <span id="inAppPipBadge" class="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+                <i class="fa-solid fa-grip-vertical text-slate-500"></i>
+                <span id="inAppPipBadgeText">대기 중</span>
+            </span>
+            <div class="flex items-center gap-2">
+                <span id="inAppPipPct" class="text-xs font-extrabold text-sky-400 tabular-nums">0%</span>
+                <button type="button" onclick="closeInAppMiniPopup()" class="w-5 h-5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-[10px]" aria-label="미니 팝업 닫기">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div id="inAppPipMain" class="text-lg font-extrabold tracking-tight leading-tight">16:8 표준 (16h)</div>
+        <div id="inAppPipSub" class="text-[11px] text-slate-400 mt-0.5 mb-2">단식 시작 전입니다</div>
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2.5">
+            <div id="inAppPipBar" class="h-full bg-gradient-to-r from-emerald-400 to-sky-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <button type="button" id="inAppPipActionBtn" onclick="handleMainAction()" class="w-full py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs transition">
+            단식 시작
+        </button>
     </div>
 
     <!-- 스크롤 시 하단 플로팅 미니 진행 바 -->
@@ -916,21 +937,18 @@
         let docPipWindow = null;
         let pipVideoEl = null;
         let pipCanvasEl = null;
+        let pipKeepAliveTimer = null;
 
         function sanitizeNutritionData(raw) {
             if (!raw || typeof raw !== 'object') return null;
-            const toNum = (v) => {
-                const n = Number(v);
-                return (!isNaN(n) && isFinite(n) && n >= 0) ? Math.round(n * 10) / 10 : 0;
-            };
             return {
-                isFood: raw.isFood !== false,
-                foodName: String(raw.foodName || '식단 분석 결과').slice(0, 60),
-                calories: Math.round(toNum(raw.calories)),
-                carbs: toNum(raw.carbs),
-                protein: toNum(raw.protein),
-                fat: toNum(raw.fat),
-                advice: String(raw.advice || '').slice(0, 220)
+                isFood: Boolean(raw.isFood),
+                foodName: String(raw.foodName || '').slice(0, 60),
+                calories: Math.max(0, Math.round(Number(raw.calories) || 0)),
+                carbs: Math.max(0, Math.round((Number(raw.carbs) || 0) * 10) / 10),
+                protein: Math.max(0, Math.round((Number(raw.protein) || 0) * 10) / 10),
+                fat: Math.max(0, Math.round((Number(raw.fat) || 0) * 10) / 10),
+                advice: String(raw.advice || '').slice(0, 240)
             };
         }
 
@@ -939,40 +957,29 @@
             if (!raw || typeof raw !== 'object') return base;
 
             const targetHours = Number(raw.targetHours);
-            base.isFasting = Boolean(raw.isFasting && raw.startTime);
-            base.startTime = base.isFasting ? Number(raw.startTime) : null;
-            base.targetHours = (targetHours >= 1 && targetHours <= 72) ? targetHours : 16;
-            base.planName = typeof raw.planName === 'string' && raw.planName.trim()
-                ? raw.planName.trim().slice(0, 30)
-                : `${base.targetHours}시간 목표`;
-            base.notifiedComplete = Boolean(raw.notifiedComplete);
+            const validTargetHours = Number.isFinite(targetHours) && targetHours >= 1 && targetHours <= 72 ? targetHours : 16;
 
-            const todayStr = getLocalDateString();
-            if (raw.waterDate === todayStr) {
-                const w = Number(raw.waterMl);
-                base.waterMl = (!isNaN(w) && w >= 0) ? Math.min(w, 10000) : 0;
-                base.waterDate = todayStr;
-            }
+            const isFasting = Boolean(raw.isFasting) && Number.isFinite(Number(raw.startTime)) && Number(raw.startTime) > 0;
+            const startTime = isFasting ? Number(raw.startTime) : null;
 
-            if (Array.isArray(raw.history)) {
-                base.history = raw.history
-                    .filter(item => item && typeof item === 'object' && item.startTime && item.endTime)
-                    .slice(0, 100)
+            const history = Array.isArray(raw.history)
+                ? raw.history
+                    .filter(item => item && Number.isFinite(Number(item.startTime)) && Number.isFinite(Number(item.endTime)))
                     .map(item => ({
-                        id: String(item.id || `${item.startTime}_${Math.random().toString(36).slice(2, 6)}`),
+                        id: String(item.id || `${item.startTime}_${Math.random().toString(36).slice(2, 7)}`),
+                        planName: String(item.planName || '16:8 표준').slice(0, 30),
+                        targetHours: Number(item.targetHours) || 16,
                         startTime: Number(item.startTime),
                         endTime: Number(item.endTime),
                         durationMs: Math.max(0, Number(item.durationMs) || (Number(item.endTime) - Number(item.startTime))),
-                        targetHours: Number(item.targetHours) || 16,
-                        planName: String(item.planName || '단식').slice(0, 30),
                         completed: Boolean(item.completed)
-                    }));
-            }
+                    }))
+                    .slice(0, 100)
+                : [];
 
-            if (Array.isArray(raw.photos)) {
-                base.photos = raw.photos
-                    .filter(p => p && typeof p === 'object' && typeof p.dataUrl === 'string' && /^data:image\/(jpeg|jpg|png|webp|gif|svg\+xml);/i.test(p.dataUrl))
-                    .slice(0, 15)
+            const photos = Array.isArray(raw.photos)
+                ? raw.photos
+                    .filter(p => p && typeof p.dataUrl === 'string' && p.dataUrl.startsWith('data:image/'))
                     .map(p => ({
                         id: String(p.id || Date.now()),
                         dataUrl: p.dataUrl,
@@ -980,44 +987,51 @@
                         memo: String(p.memo || '').slice(0, 50),
                         date: String(p.date || ''),
                         timestamp: Number(p.timestamp) || Date.now(),
-                        nutrition: p.nutrition ? sanitizeNutritionData(p.nutrition) : null
-                    }));
-            }
+                        nutrition: sanitizeNutritionData(p.nutrition)
+                    }))
+                    .slice(0, 15)
+                : [];
 
-            if (raw.cycle && typeof raw.cycle === 'object') {
-                const cLen = Number(raw.cycle.cycleLength);
-                base.cycle = {
-                    lastPeriodDate: (typeof raw.cycle.lastPeriodDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.cycle.lastPeriodDate))
-                        ? raw.cycle.lastPeriodDate
-                        : null,
-                    cycleLength: (cLen >= 21 && cLen <= 45) ? cLen : 28,
-                    autoApply: raw.cycle.autoApply !== false
-                };
-            }
+            const rawCycle = raw.cycle && typeof raw.cycle === 'object' ? raw.cycle : {};
+            const cycleLen = Number(rawCycle.cycleLength);
+            const cycle = {
+                lastPeriodDate: typeof rawCycle.lastPeriodDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(rawCycle.lastPeriodDate)
+                    ? rawCycle.lastPeriodDate
+                    : null,
+                cycleLength: Number.isFinite(cycleLen) && cycleLen >= 21 && cycleLen <= 45 ? cycleLen : 28,
+                autoApply: rawCycle.autoApply !== false
+            };
 
-            if (raw.reminder && typeof raw.reminder === 'object') {
-                base.reminder = {
-                    enabled: Boolean(raw.reminder.enabled),
-                    time: (typeof raw.reminder.time === 'string' && /^\d{2}:\d{2}$/.test(raw.reminder.time))
-                        ? raw.reminder.time
-                        : '20:00',
-                    lastTriggeredDate: typeof raw.reminder.lastTriggeredDate === 'string'
-                        ? raw.reminder.lastTriggeredDate
-                        : null
-                };
-            }
+            const rawRem = raw.reminder && typeof raw.reminder === 'object' ? raw.reminder : {};
+            const reminder = {
+                enabled: Boolean(rawRem.enabled),
+                time: typeof rawRem.time === 'string' && /^\d{2}:\d{2}$/.test(rawRem.time) ? rawRem.time : '20:00',
+                lastTriggeredDate: typeof rawRem.lastTriggeredDate === 'string' ? rawRem.lastTriggeredDate : null
+            };
 
-            return base;
+            return {
+                isFasting,
+                startTime,
+                targetHours: validTargetHours,
+                planName: String(raw.planName || '16:8 표준').slice(0, 30),
+                notifiedComplete: Boolean(raw.notifiedComplete),
+                waterMl: Math.max(0, Math.min(10000, Number(raw.waterMl) || 0)),
+                waterDate: typeof raw.waterDate === 'string' ? raw.waterDate : getLocalDateString(),
+                history,
+                photos,
+                cycle,
+                reminder
+            };
         }
 
         function loadState() {
-            const rawStr = safeStorage.getItem(STORAGE_KEY);
-            if (!rawStr) {
-                appState = getDefaultState();
-                return;
-            }
             try {
-                const parsed = JSON.parse(rawStr);
+                const raw = safeStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    appState = getDefaultState();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
                 appState = sanitizeState(parsed);
             } catch (e) {
                 appState = getDefaultState();
@@ -1025,14 +1039,59 @@
         }
 
         function saveState() {
-            return safeStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            try {
+                const serialized = JSON.stringify(appState);
+                return safeStorage.setItem(STORAGE_KEY, serialized);
+            } catch (e) {
+                return 'error';
+            }
         }
 
         // ==========================================
-        // 2. 유틸리티, 모달, 토스트, 사운드 및 알림
+        // 2. 공통 모달 / 토스트 / 포맷 유틸리티
         // ==========================================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const text = document.getElementById('toastMsg');
+            if (!toast || !text) return;
+
+            text.textContent = msg;
+            if (icon) {
+                icon.className = isError
+                    ? 'fa-solid fa-circle-exclamation text-rose-400 shrink-0'
+                    : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+            }
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 3200);
+        }
+
+        function pad2(n) {
+            return String(Math.floor(Math.max(0, n))).padStart(2, '0');
+        }
+
         function escapeHtml(str) {
-            return String(str)
+            return String(str ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -1040,85 +1099,37 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function pad2(n) {
-            return String(Math.floor(Math.max(0, n))).padStart(2, '0');
+        function formatTimeLabel(ts) {
+            const d = new Date(ts);
+            const now = new Date();
+            const isToday = d.getFullYear() === now.getFullYear() &&
+                d.getMonth() === now.getMonth() &&
+                d.getDate() === now.getDate();
+            const prefix = isToday ? '오늘' : `${d.getMonth() + 1}/${d.getDate()}`;
+            const h = d.getHours();
+            const ampm = h < 12 ? '오전' : '오후';
+            const h12 = h % 12 === 0 ? 12 : h % 12;
+            return `${prefix} ${ampm} ${h12}:${pad2(d.getMinutes())}`;
         }
 
-        function formatDuration(ms) {
-            const totalSec = Math.floor(Math.max(0, ms) / 1000);
+        function formatHoursMinutes(ms) {
+            const totalMins = Math.max(0, Math.floor(ms / 60000));
+            const h = Math.floor(totalMins / 60);
+            const m = totalMins % 60;
+            return `${h}시간 ${m}분`;
+        }
+
+        function formatShortDateTime(ts) {
+            const d = new Date(ts);
+            return `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+        }
+
+        function formatHMS(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
             const h = Math.floor(totalSec / 3600);
             const m = Math.floor((totalSec % 3600) / 60);
             const s = totalSec % 60;
             return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
-        }
-
-        function formatHoursMinutes(ms) {
-            const totalMin = Math.floor(Math.max(0, ms) / 60000);
-            const h = Math.floor(totalMin / 60);
-            const m = totalMin % 60;
-            if (h === 0) return `${m}분`;
-            return m > 0 ? `${h}시간 ${m}분` : `${h}시간`;
-        }
-
-        function formatTimeLabel(timestamp) {
-            if (!timestamp) return '-';
-            const d = new Date(timestamp);
-            const now = new Date();
-            const isToday = d.toDateString() === now.toDateString();
-            const tomorrow = new Date(now);
-            tomorrow.setDate(now.getDate() + 1);
-            const isTomorrow = d.toDateString() === tomorrow.toDateString();
-            const yesterday = new Date(now);
-            yesterday.setDate(now.getDate() - 1);
-            const isYesterday = d.toDateString() === yesterday.toDateString();
-
-            const prefix = isToday ? '오늘 ' : (isTomorrow ? '내일 ' : (isYesterday ? '어제 ' : `${d.getMonth() + 1}/${d.getDate()} `));
-            const hours = d.getHours();
-            const ampm = hours >= 12 ? '오후' : '오전';
-            const h12 = hours % 12 || 12;
-            return `${prefix}${ampm} ${h12}:${pad2(d.getMinutes())}`;
-        }
-
-        function formatShortDateTime(timestamp) {
-            const d = new Date(timestamp);
-            return `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-        }
-
-        function showToast(message, isError = false) {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toastMsg');
-            const iconEl = document.getElementById('toastIcon');
-            if (!toast || !msgEl) return;
-
-            msgEl.textContent = message;
-            if (iconEl) {
-                iconEl.className = isError
-                    ? 'fa-solid fa-circle-exclamation text-rose-400 shrink-0'
-                    : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
-            }
-
-            toast.classList.remove('opacity-0', 'pointer-events-none');
-            toast.classList.add('opacity-100');
-
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('opacity-100');
-                toast.classList.add('opacity-0', 'pointer-events-none');
-            }, 3200);
-        }
-
-        function openModal(modalId) {
-            const el = document.getElementById(modalId);
-            if (!el) return;
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-
-        function closeModal(modalId) {
-            const el = document.getElementById(modalId);
-            if (!el) return;
-            el.classList.add('hidden');
-            el.classList.remove('flex');
         }
 
         function playNotificationChime() {
@@ -1126,21 +1137,21 @@
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
-                const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
-                notes.forEach((freq, idx) => {
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, i) => {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
-                    gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.14);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.45);
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.35);
                     osc.connect(gain);
                     gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime + idx * 0.14);
-                    osc.stop(ctx.currentTime + idx * 0.14 + 0.48);
+                    osc.start(ctx.currentTime + i * 0.14);
+                    osc.stop(ctx.currentTime + i * 0.14 + 0.36);
                 });
             } catch (e) {
-                // 오디오 자동재생 제한 시 무시
+                // 오디오 자동재생 제한 환경 무시
             }
         }
 
@@ -1150,46 +1161,17 @@
                     new Notification(title, { body });
                 }
             } catch (e) {
-                // iframe 환경 알림 제한 시 무시
+                // 알림 제한 환경 무시
             }
-        }
-
-        function requestNotificationPermission() {
-            if (!('Notification' in window)) {
-                showToast('이 브라우저에서는 푸시 알림을 지원하지 않습니다.', true);
-                return;
-            }
-            if (Notification.permission === 'granted') {
-                playNotificationChime();
-                showToast('알림이 이미 활성화되어 있습니다 🔔');
-                updateNotifButtonUI();
-                return;
-            }
-            Notification.requestPermission().then(perm => {
-                updateNotifButtonUI();
-                if (perm === 'granted') {
-                    playNotificationChime();
-                    showToast('알림 권한이 허용되었습니다! 🔔');
-                } else {
-                    showToast('알림 권한이 차단되었습니다. 브라우저 설정에서 허용해주세요.', true);
-                }
-            }).catch(() => {
-                showToast('내장 화면에서는 알림 권한 요청이 제한될 수 있습니다.', true);
-            });
         }
 
         function updateNotifButtonUI() {
-            const btn = document.getElementById('notifBtn');
-            if (!btn || !('Notification' in window)) return;
-            const icon = btn.querySelector('i');
-            if (Notification.permission === 'granted') {
-                btn.classList.add('text-emerald-600', 'dark:text-emerald-400');
-                if (icon) icon.className = 'fa-solid fa-bell text-base';
-            }
+            const btn = document.getElementById('notifHeaderBtn');
+            if (!btn) return;
         }
 
         // ==========================================
-        // 3. 핵심 단식 타이머 로직 & 신체 변화 단계
+        // 3. 메인 타이머 제어 / 신체 단계 / 미니 팝업
         // ==========================================
         function handleMainAction() {
             if (!appState.isFasting) {
@@ -1197,17 +1179,15 @@
                 appState.startTime = Date.now();
                 appState.notifiedComplete = false;
                 saveState();
-                dismissStartReminderBanner();
                 updateUI();
                 startTimerLoop();
-                playNotificationChime();
+                dismissStartReminderBanner();
                 showToast(`${appState.planName} 단식을 시작했습니다! 화이팅 💪`);
             } else {
-                const elapsedMs = Date.now() - appState.startTime;
-                const summaryEl = document.getElementById('endConfirmSummary');
-                if (summaryEl) {
-                    const durText = elapsedMs < 60000 ? '1분 미만' : formatHoursMinutes(elapsedMs);
-                    summaryEl.textContent = `현재까지 ${durText} 동안 단식했습니다.`;
+                const elapsedMs = Math.max(0, Date.now() - (appState.startTime || Date.now()));
+                const summary = document.getElementById('endConfirmSummary');
+                if (summary) {
+                    summary.textContent = `현재까지 ${formatHoursMinutes(elapsedMs)} 동안 단식했습니다.`;
                 }
                 openModal('endConfirmModal');
             }
@@ -1220,35 +1200,35 @@
             }
 
             const endTime = Date.now();
-            const durationMs = Math.max(0, endTime - appState.startTime);
+            const startTime = appState.startTime;
+            const durationMs = Math.max(0, endTime - startTime);
             const targetMs = appState.targetHours * 3600 * 1000;
             const completed = durationMs >= targetMs;
 
-            if (durationMs >= 60000) {
-                const record = {
-                    id: String(endTime),
-                    startTime: appState.startTime,
-                    endTime: endTime,
-                    durationMs: durationMs,
-                    targetHours: appState.targetHours,
-                    planName: appState.planName,
-                    completed: completed
-                };
-                appState.history = [record, ...appState.history].slice(0, 100);
-                showToast(completed ? '🎉 목표 단식 시간을 달성하고 기록했습니다!' : '단식을 종료하고 이력에 저장했습니다.');
-            } else {
-                showToast('1분 미만 단식은 기록에 저장되지 않고 종료되었습니다.');
-            }
+            const record = {
+                id: String(endTime),
+                planName: appState.planName,
+                targetHours: appState.targetHours,
+                startTime,
+                endTime,
+                durationMs,
+                completed
+            };
 
+            appState.history = [record, ...(appState.history || [])].slice(0, 100);
             appState.isFasting = false;
             appState.startTime = null;
             appState.notifiedComplete = false;
-            saveState();
 
             stopTimerLoop();
-            closeModal('endConfirmModal');
+            saveState();
             updateUI();
             renderHistory();
+            closeModal('endConfirmModal');
+
+            showToast(completed
+                ? `목표 달성! ${formatHoursMinutes(durationMs)} 단식 기록이 저장되었습니다 🎉`
+                : `${formatHoursMinutes(durationMs)} 단식 기록이 저장되었습니다.`);
         }
 
         function startTimerLoop() {
@@ -1276,45 +1256,39 @@
                 if (progressPercent) progressPercent.textContent = '0% 달성';
                 if (remainingLabel) remainingLabel.textContent = '';
                 document.title = '단식타이머';
-                updateBodyStage(-1);
+                updateBodyStage(null);
                 updateFloatingMiniBar();
                 updateMiniPopupContent();
                 return;
             }
 
-            const now = Date.now();
-            const elapsedMs = Math.max(0, now - appState.startTime);
+            const elapsedMs = Math.max(0, Date.now() - appState.startTime);
             const targetMs = appState.targetHours * 3600 * 1000;
-            const rawRatio = elapsedMs / targetMs;
-            const clampedRatio = Math.min(1, rawRatio);
-            const pct = Math.floor(rawRatio * 100);
+            const pct = Math.floor((elapsedMs / targetMs) * 100);
+            const clampedRatio = Math.min(1, elapsedMs / targetMs);
+            const offset = CIRCLE_CIRCUMFERENCE * (1 - clampedRatio);
+            const remMs = targetMs - elapsedMs;
 
-            if (timerDisplay) timerDisplay.textContent = formatDuration(elapsedMs);
-            if (progressRing) {
-                const offset = CIRCLE_CIRCUMFERENCE * (1 - clampedRatio);
-                progressRing.style.strokeDashoffset = String(offset);
-            }
-            if (progressPercent) {
-                progressPercent.textContent = pct >= 100 ? `${pct}% 목표 달성! 🎉` : `${pct}% 달성`;
-            }
+            if (timerDisplay) timerDisplay.textContent = formatHMS(elapsedMs);
+            if (progressRing) progressRing.style.strokeDashoffset = offset.toFixed(2);
+            if (progressPercent) progressPercent.textContent = `${pct}% 달성`;
+
             if (remainingLabel) {
-                if (elapsedMs < targetMs) {
-                    const remText = formatHoursMinutes(targetMs - elapsedMs);
-                    remainingLabel.textContent = `남은 시간 ${remText}`;
-                    document.title = `[${remText} 남음] 단식타이머`;
+                if (remMs > 0) {
+                    remainingLabel.textContent = `목표까지 ${formatHMS(remMs)} 남음`;
+                    document.title = `${formatHMS(remMs)} 남음 · 단식타이머`;
                 } else {
-                    const overText = formatHoursMinutes(elapsedMs - targetMs);
-                    remainingLabel.textContent = `목표 초과 +${overText}`;
-                    document.title = `[목표 달성 +${overText}] 단식타이머`;
+                    remainingLabel.textContent = `목표 달성! (+${formatHMS(Math.abs(remMs))})`;
+                    document.title = `목표 달성! · 단식타이머`;
                 }
             }
 
-            if (elapsedMs >= targetMs && !appState.notifiedComplete) {
+            if (remMs <= 0 && !appState.notifiedComplete) {
                 appState.notifiedComplete = true;
                 saveState();
                 playNotificationChime();
-                sendBrowserNotification('단식 목표 달성! 🎉', `${appState.planName} (${appState.targetHours}시간) 목표를 완료했습니다.`);
-                showToast(`🎉 축하합니다! ${appState.targetHours}시간 목표를 달성했습니다!`);
+                sendBrowserNotification('단식 목표 시간 달성! 🎉', `${appState.planName} (${appState.targetHours}시간) 목표를 완주했습니다!`);
+                showToast(`축하합니다! ${appState.targetHours}시간 목표를 달성했습니다 🎉`);
             }
 
             updateBodyStage(elapsedMs / 3600000);
@@ -1334,91 +1308,96 @@
                 document.getElementById('stageStep4')
             ];
 
-            let activeLevel = 0;
+            if (!appState.isFasting || elapsedHours === null) {
+                if (badge) {
+                    badge.textContent = '대기';
+                    badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+                }
+                steps.forEach(s => {
+                    if (s) s.className = 'h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors';
+                });
+                if (icon) icon.textContent = '🍽️';
+                if (title) title.textContent = '단식 시작 전입니다';
+                if (desc) desc.textContent = '단식을 시작하면 시간 경과에 따른 혈당 안정화, 지방 연소, 자가포식(Autophagy) 단계를 실시간으로 안내해 드립니다.';
+                return;
+            }
+
+            let stageIdx = 1;
             let stageInfo = {
-                badge: '대기',
-                icon: '🍽️',
-                title: '단식 시작 전입니다',
-                desc: '단식을 시작하면 시간 경과에 따른 혈당 안정화, 지방 연소, 자가포식(Autophagy) 단계를 실시간으로 안내해 드립니다.'
+                badge: '1단계 · 소화 및 혈당 안정',
+                badgeCls: 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300',
+                icon: '🩸',
+                title: '혈당 및 인슐린 수치 하락 (0~4시간)',
+                desc: '마지막 식사의 영양소를 흡수하고 상승했던 혈당과 인슐린 수치가 서서히 안정화되는 단계입니다.'
             };
 
-            if (elapsedHours >= 0 && elapsedHours < 4) {
-                activeLevel = 1;
+            if (elapsedHours >= 16) {
+                stageIdx = 4;
                 stageInfo = {
-                    badge: '1단계 · 소화기',
-                    icon: '🩸',
-                    title: '혈당 및 인슐린 수치 안정화 (0~4시간)',
-                    desc: '마지막 식사의 영양소를 흡수하고 소화하는 단계입니다. 인슐린 수치가 서서히 내려가기 시작합니다.'
-                };
-            } else if (elapsedHours >= 4 && elapsedHours < 12) {
-                activeLevel = 2;
-                stageInfo = {
-                    badge: '2단계 · 글리코겐 소모',
-                    icon: '⚡',
-                    title: '저장된 당 에너지 사용 (4~12시간)',
-                    desc: '혈중 포도당이 모두 사용되고 간에 저장된 글리코겐을 에너지원으로 전환하며 소화기관이 휴식에 들어갑니다.'
-                };
-            } else if (elapsedHours >= 12 && elapsedHours < 16) {
-                activeLevel = 3;
-                stageInfo = {
-                    badge: '3단계 · 지방 연소',
-                    icon: '🔥',
-                    title: '체지방 연소 및 케톤 생성 시작 (12~16시간)',
-                    desc: '글리코겐이 고갈되면서 본격적으로 체지방을 분해해 에너지원으로 태우는 지방 연소 구간입니다.'
-                };
-            } else if (elapsedHours >= 16) {
-                activeLevel = 4;
-                stageInfo = {
-                    badge: '4단계 · 자가포식',
+                    badge: '4단계 · 자가포식 활성화',
+                    badgeCls: 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300',
                     icon: '✨',
-                    title: '세포 정화 및 자가포식 활성화 (16시간 이상)',
-                    desc: '손상된 세포 단백질을 스스로 분해·재활용하는 자가포식(Autophagy)이 활발해지며 대사가 리셋됩니다.'
+                    title: '세포 재생 및 자가포식 시작 (16시간~)',
+                    desc: '노화된 세포 성분을 스스로 정화하고 재생하는 자가포식(Autophagy)과 성장호르몬 분비가 활발해집니다.'
+                };
+            } else if (elapsedHours >= 12) {
+                stageIdx = 3;
+                stageInfo = {
+                    badge: '3단계 · 케토시스 진입',
+                    badgeCls: 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300',
+                    icon: '🔥',
+                    title: '본격적인 체지방 분해 및 케톤 생성 (12~16시간)',
+                    desc: '간 글리코겐이 고갈되어 체지방을 주 에너지원으로 태우기 시작합니다. 물과 전해질을 충분히 보충하세요.'
+                };
+            } else if (elapsedHours >= 4) {
+                stageIdx = 2;
+                stageInfo = {
+                    badge: '2단계 · 글리코겐 전환',
+                    badgeCls: 'text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300',
+                    icon: '⚡',
+                    title: '인슐린 최저점 및 지방 연소 준비 (4~12시간)',
+                    desc: '혈중 인슐린이 낮아지며 저장된 글리코겐을 에너지로 사용하고 지방 분해 스위치가 켜지기 시작합니다.'
                 };
             }
 
-            if (badge) badge.textContent = stageInfo.badge;
+            if (badge) {
+                badge.textContent = stageInfo.badge;
+                badge.className = stageInfo.badgeCls;
+            }
+            steps.forEach((s, idx) => {
+                if (!s) return;
+                s.className = idx < stageIdx
+                    ? 'h-1.5 rounded-full bg-emerald-500 transition-colors'
+                    : 'h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors';
+            });
             if (icon) icon.textContent = stageInfo.icon;
             if (title) title.textContent = stageInfo.title;
             if (desc) desc.textContent = stageInfo.desc;
-
-            steps.forEach((stepEl, idx) => {
-                if (!stepEl) return;
-                if (idx < activeLevel) {
-                    stepEl.className = 'h-1.5 rounded-full bg-emerald-500 transition-colors';
-                } else {
-                    stepEl.className = 'h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 transition-colors';
-                }
-            });
         }
 
-        // ==========================================
-        // 3-1. 항상 위 미니 팝업 (PIP) & 하단 플로팅 미니 바
-        // ==========================================
         function getMiniTimerSnapshot() {
-            if (!appState.isFasting || !appState.startTime) {
+            if (appState.isFasting && appState.startTime) {
+                const elapsedMs = Math.max(0, Date.now() - appState.startTime);
+                const targetMs = appState.targetHours * 3600 * 1000;
+                const pct = Math.floor((elapsedMs / targetMs) * 100);
+                const clampedPct = Math.min(100, pct);
+                const remMs = targetMs - elapsedMs;
                 return {
-                    active: false,
-                    badge: '대기 중',
-                    mainText: `${appState.planName} (${appState.targetHours}h)`,
-                    subText: '단식 시작 전입니다',
-                    pct: 0,
-                    clampedPct: 0
+                    active: true,
+                    badge: `단식 중 · ${appState.planName}`,
+                    mainText: formatHMS(elapsedMs),
+                    subText: remMs > 0 ? `남은 시간 ${formatHMS(remMs)}` : `목표 달성! (+${formatHMS(Math.abs(remMs))})`,
+                    pct,
+                    clampedPct
                 };
             }
-            const elapsedMs = Math.max(0, Date.now() - appState.startTime);
-            const targetMs = appState.targetHours * 3600 * 1000;
-            const pct = Math.floor((elapsedMs / targetMs) * 100);
-            const clampedPct = Math.min(100, Math.round((elapsedMs / targetMs) * 100));
-            const isOver = elapsedMs >= targetMs;
             return {
-                active: true,
-                badge: isOver ? '목표 달성 🎉' : '단식 진행 중',
-                mainText: isOver
-                    ? `+${formatHoursMinutes(elapsedMs - targetMs)} 초과`
-                    : `${formatHoursMinutes(targetMs - elapsedMs)} 남음`,
-                subText: `경과 ${formatDuration(elapsedMs)} / ${appState.targetHours}시간`,
-                pct,
-                clampedPct
+                active: false,
+                badge: '대기 중',
+                mainText: `${appState.planName} (${appState.targetHours}h)`,
+                subText: '단식 시작 전입니다',
+                pct: 0,
+                clampedPct: 0
             };
         }
 
@@ -1426,7 +1405,7 @@
             const bar = document.getElementById('floatingMiniBar');
             if (!bar) return;
 
-            const shouldShow = window.scrollY > 340;
+            const shouldShow = window.scrollY > 280;
             if (shouldShow) {
                 bar.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
                 bar.classList.add('translate-y-0', 'opacity-100');
@@ -1435,25 +1414,30 @@
                 bar.classList.remove('translate-y-0', 'opacity-100');
             }
 
-            const snap = getMiniTimerSnapshot();
             const dot = document.getElementById('miniBarDot');
             const statusText = document.getElementById('miniBarStatusText');
             const pctText = document.getElementById('miniBarPctText');
-            const prog = document.getElementById('miniBarProgress');
+            const progress = document.getElementById('miniBarProgress');
 
+            const snap = getMiniTimerSnapshot();
             if (dot) {
                 dot.className = snap.active
                     ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
                     : 'w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0';
             }
-            if (statusText) statusText.textContent = snap.active ? `${snap.mainText} · ${appState.planName}` : snap.mainText;
+            if (statusText) {
+                statusText.textContent = snap.active
+                    ? `${snap.mainText} · ${snap.subText}`
+                    : `대기 중 · ${appState.planName}`;
+            }
             if (pctText) pctText.textContent = `${snap.pct}%`;
-            if (prog) prog.style.width = `${snap.clampedPct}%`;
+            if (progress) progress.style.width = `${snap.clampedPct}%`;
         }
 
         function renderPipCanvasFrame() {
             if (!pipCanvasEl) return;
             const ctx = pipCanvasEl.getContext('2d');
+            if (!ctx) return;
             const w = pipCanvasEl.width;
             const h = pipCanvasEl.height;
             const snap = getMiniTimerSnapshot();
@@ -1463,62 +1447,137 @@
 
             ctx.fillStyle = snap.active ? '#34d399' : '#94a3b8';
             ctx.font = 'bold 20px sans-serif';
-            ctx.fillText(`⏱ ${snap.badge}`, 28, 44);
+            ctx.textAlign = 'left';
+            ctx.fillText(snap.badge, 24, 38);
 
             ctx.fillStyle = '#38bdf8';
             ctx.font = 'bold 22px sans-serif';
             ctx.textAlign = 'right';
-            ctx.fillText(`${snap.pct}%`, w - 28, 44);
-            ctx.textAlign = 'left';
+            ctx.fillText(`${snap.pct}%`, w - 24, 38);
 
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 42px sans-serif';
-            ctx.fillText(snap.mainText, 28, 102);
+            ctx.font = 'bold 46px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(snap.mainText, 24, 96);
 
             ctx.fillStyle = '#94a3b8';
-            ctx.font = '18px sans-serif';
-            ctx.fillText(snap.subText, 28, 136);
+            ctx.font = '19px sans-serif';
+            ctx.fillText(snap.subText, 24, 132);
 
-            const barX = 28;
-            const barY = 158;
-            const barW = w - 56;
-            const barH = 14;
             ctx.fillStyle = '#1e293b';
-            ctx.fillRect(barX, barY, barW, barH);
+            ctx.fillRect(24, 156, w - 48, 14);
 
-            if (snap.clampedPct > 0) {
-                const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
-                grad.addColorStop(0, '#10b981');
-                grad.addColorStop(1, '#0ea5e9');
-                ctx.fillStyle = grad;
-                ctx.fillRect(barX, barY, Math.round(barW * (snap.clampedPct / 100)), barH);
-            }
+            const grad = ctx.createLinearGradient(24, 0, w - 24, 0);
+            grad.addColorStop(0, '#10b981');
+            grad.addColorStop(1, '#0ea5e9');
+            ctx.fillStyle = grad;
+            ctx.fillRect(24, 156, Math.round(((w - 48) * snap.clampedPct) / 100), 14);
         }
 
         function updateMiniPopupContent() {
             if (docPipWindow && !docPipWindow.closed) {
                 const snap = getMiniTimerSnapshot();
                 const doc = docPipWindow.document;
-                const badgeEl = doc.getElementById('pipBadge');
-                const mainEl = doc.getElementById('pipMain');
-                const subEl = doc.getElementById('pipSub');
-                const pctEl = doc.getElementById('pipPct');
-                const barEl = doc.getElementById('pipBar');
-                const btnEl = doc.getElementById('pipActionBtn');
+                const badge = doc.getElementById('pipBadge');
+                const pct = doc.getElementById('pipPct');
+                const main = doc.getElementById('pipMain');
+                const sub = doc.getElementById('pipSub');
+                const bar = doc.getElementById('pipBar');
+                const btn = doc.getElementById('pipActionBtn');
+                if (badge) badge.textContent = snap.badge;
+                if (pct) pct.textContent = `${snap.pct}%`;
+                if (main) main.textContent = snap.mainText;
+                if (sub) sub.textContent = snap.subText;
+                if (bar) bar.style.width = `${snap.clampedPct}%`;
+                if (btn) {
+                    btn.textContent = snap.active ? '단식 종료' : '단식 시작';
+                    btn.style.background = snap.active ? '#f43f5e' : '#10b981';
+                }
+            }
+            if (document.pictureInPictureElement && pipCanvasEl) {
+                renderPipCanvasFrame();
+            }
+            const inAppBox = document.getElementById('inAppMiniPopup');
+            if (inAppBox && !inAppBox.classList.contains('hidden')) {
+                const snap = getMiniTimerSnapshot();
+                const badgeText = document.getElementById('inAppPipBadgeText');
+                const mainEl = document.getElementById('inAppPipMain');
+                const subEl = document.getElementById('inAppPipSub');
+                const pctEl = document.getElementById('inAppPipPct');
+                const barEl = document.getElementById('inAppPipBar');
+                const btnEl = document.getElementById('inAppPipActionBtn');
 
-                if (badgeEl) badgeEl.textContent = snap.badge;
+                if (badgeText) badgeText.textContent = snap.badge;
                 if (mainEl) mainEl.textContent = snap.mainText;
                 if (subEl) subEl.textContent = snap.subText;
                 if (pctEl) pctEl.textContent = `${snap.pct}%`;
                 if (barEl) barEl.style.width = `${snap.clampedPct}%`;
                 if (btnEl) {
                     btnEl.textContent = snap.active ? '단식 종료' : '단식 시작';
-                    btnEl.style.background = snap.active ? '#f43f5e' : '#10b981';
+                    btnEl.className = snap.active
+                        ? 'w-full py-1.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition'
+                        : 'w-full py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs transition';
                 }
             }
-            if (document.pictureInPictureElement && pipCanvasEl) {
-                renderPipCanvasFrame();
-            }
+        }
+
+        function closeInAppMiniPopup() {
+            const box = document.getElementById('inAppMiniPopup');
+            if (box) box.classList.add('hidden');
+        }
+
+        function initDraggableMiniPopup() {
+            const box = document.getElementById('inAppMiniPopup');
+            if (!box || box.dataset.dragReady === '1') return;
+            box.dataset.dragReady = '1';
+
+            let isDragging = false;
+            let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+            const onStart = (clientX, clientY) => {
+                const rect = box.getBoundingClientRect();
+                isDragging = true;
+                startX = clientX;
+                startY = clientY;
+                origLeft = rect.left;
+                origTop = rect.top;
+                box.style.right = 'auto';
+                box.style.bottom = 'auto';
+                box.style.left = `${origLeft}px`;
+                box.style.top = `${origTop}px`;
+            };
+
+            const onMove = (clientX, clientY) => {
+                if (!isDragging) return;
+                const maxX = Math.max(8, window.innerWidth - box.offsetWidth - 8);
+                const maxY = Math.max(8, window.innerHeight - box.offsetHeight - 8);
+                const nextLeft = Math.min(maxX, Math.max(8, origLeft + (clientX - startX)));
+                const nextTop = Math.min(maxY, Math.max(8, origTop + (clientY - startY)));
+                box.style.left = `${nextLeft}px`;
+                box.style.top = `${nextTop}px`;
+            };
+
+            const onEnd = () => { isDragging = false; };
+
+            box.addEventListener('touchstart', (e) => {
+                if (e.target.closest('button')) return;
+                const t = e.touches[0];
+                if (t) onStart(t.clientX, t.clientY);
+            }, { passive: true });
+
+            box.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const t = e.touches[0];
+                if (t) onMove(t.clientX, t.clientY);
+            }, { passive: true });
+
+            box.addEventListener('touchend', onEnd);
+            box.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return;
+                onStart(e.clientX, e.clientY);
+            });
+            window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+            window.addEventListener('mouseup', onEnd);
         }
 
         async function toggleMiniPopup() {
@@ -1531,6 +1590,12 @@
                 try {
                     await document.exitPictureInPicture();
                 } catch (e) {}
+                return;
+            }
+
+            const inAppBox = document.getElementById('inAppMiniPopup');
+            if (inAppBox && !inAppBox.classList.contains('hidden')) {
+                closeInAppMiniPopup();
                 return;
             }
 
@@ -1583,25 +1648,41 @@
                     pipVideoEl = document.createElement('video');
                     pipVideoEl.muted = true;
                     pipVideoEl.playsInline = true;
-                    pipVideoEl.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;';
+                    pipVideoEl.setAttribute('playsinline', '');
+                    pipVideoEl.style.cssText = 'position:fixed;bottom:80px;right:16px;width:220px;height:90px;border-radius:14px;z-index:45;pointer-events:none;opacity:0.05;';
                     document.body.appendChild(pipVideoEl);
+                    pipVideoEl.addEventListener('leavepictureinpicture', () => {
+                        if (pipKeepAliveTimer) {
+                            clearInterval(pipKeepAliveTimer);
+                            pipKeepAliveTimer = null;
+                        }
+                        if (pipVideoEl) pipVideoEl.style.display = 'none';
+                    });
                 }
+                pipVideoEl.style.display = 'block';
 
                 if (!pipVideoEl.srcObject && typeof pipCanvasEl.captureStream === 'function') {
-                    pipVideoEl.srcObject = pipCanvasEl.captureStream(2);
+                    pipVideoEl.srcObject = pipCanvasEl.captureStream(5);
                 }
 
                 if (pipVideoEl.srcObject && typeof pipVideoEl.requestPictureInPicture === 'function') {
                     await pipVideoEl.play();
                     await pipVideoEl.requestPictureInPicture();
-                    showToast('미니 팝업 실행! 홈 버튼을 눌러 다른 앱을 열어도 타이머가 유지됩니다 📱');
+                    if (pipKeepAliveTimer) clearInterval(pipKeepAliveTimer);
+                    pipKeepAliveTimer = setInterval(renderPipCanvasFrame, 1000);
+                    showToast('미니 팝업 실행! 홈 버튼을 눌러 다른 앱을 열어도 창이 떠있습니다 📱');
                     return;
                 }
             } catch (e) {
-                // PIP 미지원/차단 시 하단 플로팅 바로 안내
+                if (pipVideoEl) pipVideoEl.style.display = 'none';
             }
 
-            showToast('이 브라우저에서는 외부 PIP 팝업이 제한됩니다. 스크롤 시 하단 미니 바를 이용해 주세요.', true);
+            if (inAppBox) {
+                initDraggableMiniPopup();
+                inAppBox.classList.remove('hidden');
+                updateMiniPopupContent();
+                showToast('미니 팝업이 열렸습니다! 드래그해 원하는 위치로 옮길 수 있어요 📌');
+            }
         }
 
         function updateUI() {
@@ -2380,9 +2461,55 @@
             document.body.removeChild(ta);
         }
 
+        function copyManifestJson() {
+            const svgIcon = 'data:image/svg+xml,' + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+                '<rect width="512" height="512" rx="112" fill="#10b981"/>' +
+                '<circle cx="256" cy="276" r="136" fill="none" stroke="#fff" stroke-width="26"/>' +
+                '<path d="M256 276V196M256 276L314 310" stroke="#fff" stroke-width="24" stroke-linecap="round"/>' +
+                '</svg>'
+            );
+            const manifestObj = {
+                name: '단식타이머',
+                short_name: '단식타이머',
+                description: '호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단 분석 앱',
+                start_url: './',
+                scope: './',
+                display: 'standalone',
+                orientation: 'portrait',
+                background_color: '#f8fafc',
+                theme_color: '#10b981',
+                icons: [
+                    { src: svgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+                    { src: svgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                ]
+            };
+            copyTextFallback(JSON.stringify(manifestObj, null, 2));
+            showToast('manifest.json 내용이 복사되었습니다! GitHub에 새 파일로 저장하세요 📋');
+        }
+
+        function copyServiceWorkerJs() {
+            const swCode = [
+                "const CACHE_NAME = 'fasting-timer-v1';",
+                "self.addEventListener('install', (e) => {",
+                "  self.skipWaiting();",
+                "});",
+                "self.addEventListener('activate', (e) => {",
+                "  e.waitUntil(self.clients.claim());",
+                "});",
+                "self.addEventListener('fetch', (e) => {",
+                "  if (e.request.method !== 'GET') return;",
+                "  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));",
+                "});"
+            ].join('\n');
+            copyTextFallback(swCode);
+            showToast('sw.js 내용이 복사되었습니다! GitHub에 새 파일로 저장하세요 📋');
+        }
+
         function initPwaSupport() {
+            let icon192 = '';
             try {
-                const icon192 = generateAppIconDataUrl(192);
+                icon192 = generateAppIconDataUrl(192);
                 const appleLink = document.getElementById('appleTouchIconLink');
                 const favLink = document.getElementById('faviconLink');
                 const modalIcon = document.getElementById('installModalAppIcon');
@@ -2411,39 +2538,41 @@
                 showToast("'단식타이머' 앱이 홈 화면에 설치되었습니다! 🎉");
             });
 
-            try {
-                const lightweightSvgIcon = 'data:image/svg+xml,' + encodeURIComponent(
-                    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
-                    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>' +
-                    '<rect width="512" height="512" rx="112" fill="url(#g)"/>' +
-                    '<rect x="224" y="88" width="64" height="26" rx="10" fill="#fff"/>' +
-                    '<circle cx="256" cy="276" r="136" fill="none" stroke="#fff" stroke-width="26"/>' +
-                    '<path d="M256 276V196M256 276L314 310" stroke="#fff" stroke-width="24" stroke-linecap="round"/>' +
-                    '</svg>'
-                );
-                const baseScopeUrl = window.location.origin + window.location.pathname;
-                const manifest = {
-                    name: '단식타이머',
-                    short_name: '단식타이머',
-                    description: '호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단 분석 앱',
-                    start_url: baseScopeUrl,
-                    scope: baseScopeUrl,
-                    display: 'standalone',
-                    orientation: 'portrait',
-                    background_color: '#f8fafc',
-                    theme_color: '#10b981',
-                    icons: [
-                        { src: lightweightSvgIcon, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
-                        { src: lightweightSvgIcon, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' }
-                    ]
-                };
-                const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-                const link = document.createElement('link');
-                link.rel = 'manifest';
-                link.href = manifestDataUrl;
-                document.head.appendChild(link);
-            } catch (e) {
-                // 샌드박스 환경 무시
+            const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+            if (isHttp && 'serviceWorker' in navigator) {
+                fetch('./sw.js', { method: 'HEAD' })
+                    .then((res) => {
+                        if (res.ok) {
+                            return navigator.serviceWorker.register('./sw.js');
+                        }
+                    })
+                    .catch(() => {});
+            }
+
+            if (!isHttp) {
+                try {
+                    const manifestIconSrc = icon192 || ('data:image/svg+xml,' + encodeURIComponent(
+                        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+                        '<rect width="512" height="512" rx="112" fill="#10b981"/>' +
+                        '<circle cx="256" cy="276" r="136" fill="none" stroke="#fff" stroke-width="26"/>' +
+                        '<path d="M256 276V196M256 276L314 310" stroke="#fff" stroke-width="24" stroke-linecap="round"/>' +
+                        '</svg>'
+                    ));
+                    const manifest = {
+                        name: '단식타이머',
+                        short_name: '단식타이머',
+                        start_url: window.location.href,
+                        display: 'standalone',
+                        background_color: '#f8fafc',
+                        theme_color: '#10b981',
+                        icons: [
+                            { src: manifestIconSrc, sizes: '192x192', type: icon192 ? 'image/png' : 'image/svg+xml' }
+                        ]
+                    };
+                    const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+                    const existingManifest = document.getElementById('manifestLink');
+                    if (existingManifest) existingManifest.setAttribute('href', manifestDataUrl);
+                } catch (e) {}
             }
         }
 
