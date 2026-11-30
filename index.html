@@ -55,32 +55,20 @@
                 <h1 class="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">단식타이머</h1>
             </div>
             
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
                 <!-- 항상 위 미니 팝업(PIP) 버튼 -->
                 <button type="button" id="miniPipBtn" onclick="toggleMiniPopup()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs flex items-center gap-1.5 transition" title="항상 위 미니 타이머 팝업" aria-label="항상 위 미니 타이머 팝업">
                     <i class="fa-solid fa-up-right-and-down-left-from-center text-[11px] text-emerald-500"></i>
                     <span>미니 팝업</span>
                 </button>
-                <!-- 앱 설치 및 다운로드 버튼 -->
-                <button type="button" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition" title="앱으로 설치 및 다운로드" aria-label="앱으로 설치 및 다운로드">
+                <!-- 앱 설치 안내 버튼 -->
+                <button type="button" onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-bold text-xs flex items-center gap-1.5 transition" title="홈 화면 앱 설치" aria-label="홈 화면 앱 설치">
                     <i class="fa-solid fa-mobile-screen-button text-sm"></i>
-                    <span>앱 받기</span>
-                </button>
-                <!-- 구글 사이트 임베드 환경용 전체화면/새탭 열기 버튼 -->
-                <button type="button" id="popoutBtn" onclick="openStandaloneWindow()" class="hidden p-2 rounded-xl text-emerald-600 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-400 dark:bg-emerald-500/15 transition" title="새 창으로 열기" aria-label="새 창으로 열기">
-                    <i class="fa-solid fa-up-right-from-square text-base"></i>
+                    <span>앱 설치</span>
                 </button>
                 <!-- 데이터 내보내기/백업/복원 버튼 -->
                 <button type="button" onclick="openBackupModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="데이터 내보내기 및 백업" aria-label="데이터 내보내기 및 백업">
                     <i class="fa-solid fa-cloud-arrow-up text-base"></i>
-                </button>
-                <!-- 단식 시작 시간 알리미 설정 버튼 -->
-                <button type="button" id="reminderHeaderBtn" onclick="openReminderModal()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="단식 시작 알리미 설정" aria-label="단식 시작 알리미 설정">
-                    <i class="fa-regular fa-clock text-base"></i>
-                </button>
-                <!-- 알림 권한 요청 버튼 -->
-                <button type="button" id="notifBtn" onclick="requestNotificationPermission()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="알림 설정" aria-label="알림 설정">
-                    <i class="fa-regular fa-bell text-base"></i>
                 </button>
                 <!-- 다크모드 토글 버튼 -->
                 <button type="button" onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700 transition" title="테마 변경" aria-label="테마 변경">
@@ -158,16 +146,10 @@
         <section id="mainTimerCard" class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-700/60 relative overflow-hidden">
             <!-- 상단 플랜 선택 및 상태 배지 -->
             <div class="flex items-center justify-between gap-2 mb-6">
-                <div class="flex items-center gap-1.5">
-                    <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
-                        <span class="w-2 h-2 rounded-full bg-slate-400"></span>
-                        대기 중
-                    </span>
-                    <button type="button" onclick="toggleMiniPopup()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 dark:bg-slate-700/80 dark:hover:bg-emerald-500/20 dark:text-slate-300 dark:hover:text-emerald-300 transition" title="다른 앱 위에도 떠있는 미니 팝업 창">
-                        <i class="fa-regular fa-window-restore"></i>
-                        <span>팝업 창</span>
-                    </button>
-                </div>
+                <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    대기 중
+                </span>
 
                 <button type="button" onclick="openPlanModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20 transition">
                     <span id="currentPlanLabel">16:8 표준</span>
@@ -494,13 +476,6 @@
                 </div>
             </div>
 
-            <!-- 미리보기 iFrame 차단 환경용 대체 샘플 버튼 -->
-            <div id="samplePhotoFallbackWrap" class="mb-4 text-center">
-                <button type="button" onclick="useSamplePhotoFallback()" class="text-[11px] text-slate-400 hover:text-violet-500 underline transition">
-                    파일 선택이 막혀있다면? 샘플 사진으로 테스트하기
-                </button>
-            </div>
-
             <!-- 선택된 이미지 미리보기 -->
             <div id="photoPreviewBox" class="hidden mb-4 relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                 <img id="photoPreviewImg" src="" alt="미리보기" class="w-full h-56 object-cover">
@@ -521,68 +496,68 @@
                     <span id="geminiKeyStatusBadge" class="text-[11px] text-slate-400">기본 AI 분석 모드</span>
                     <button type="button" onclick="toggleGeminiKeyBox()" class="text-[11px] font-semibold text-violet-600 dark:text-violet-400 hover:underline">
                         🔑 API 키 설정
-                    </button>
-                </div>
-                <div id="geminiKeyConfigBox" class="hidden p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 space-y-2">
-                    <p class="text-[11px] text-slate-500 dark:text-slate-300 leading-relaxed">
-                        GitHub Pages 등 외부 주소에서 AI 분석을 사용하려면 Google AI Studio 무료 API 키를 1회 등록해 주세요. (내 브라우저에만 저장됩니다)
-                    </p>
-                    <div class="flex gap-1.5">
-                        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... API 키 입력" class="flex-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 text-xs focus:outline-none focus:border-violet-500">
-                        <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shrink-0 transition">저장</button>
-                    </div>
-                </div>
-
-                <!-- 분석 진행 중 로딩 -->
-                <div id="nutritionLoadingBox" class="hidden p-4 rounded-2xl bg-violet-50/80 dark:bg-violet-500/10 border border-violet-200/70 dark:border-violet-500/30 flex items-center gap-3">
-                    <div class="w-5 h-5 border-2 border-violet-500 border-t-transparent rounded-full animate-spin shrink-0"></div>
-                    <p class="text-xs font-semibold text-violet-700 dark:text-violet-300">AI가 음식과 식단표의 칼로리·영양소를 분석하고 있습니다...</p>
-                </div>
-
-                <!-- AI 분석 결과 카드 -->
-                <div id="nutritionResultBox" class="hidden"></div>
-            </div>
-
-            <!-- 카테고리 및 메모 입력 -->
-            <div class="space-y-3 mb-5">
-                <div class="flex gap-2">
-                    <button type="button" onclick="setPhotoCategory('식단 기록')" id="catMealBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-violet-500 text-white transition">🥗 식단 기록</button>
-                    <button type="button" onclick="setPhotoCategory('눈바디 체크')" id="catBodyBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition">💪 눈바디 체크</button>
-                </div>
-                <input type="text" id="photoMemoInput" maxlength="40" placeholder="간단한 메모를 남겨보세요 (예: 첫 끼 샐러드, 공복 눈바디)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm focus:outline-none focus:border-violet-500">
-            </div>
-
-            <button type="button" id="savePhotoBtn" onclick="savePhotoEntry()" disabled class="w-full py-3.5 rounded-2xl font-bold text-sm text-white bg-violet-500 hover:bg-violet-600 disabled:opacity-40 disabled:cursor-not-allowed transition">
-                기록 저장하기
-            </button>
-        </div>
-    </div>
-
-    <!-- 사진 상세보기 모달 -->
-    <div id="photoDetailModal" class="app-modal fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('photoDetailModal')">
-        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
-            <img id="detailPhotoImg" src="" alt="상세 사진" class="w-full max-h-96 object-contain bg-black">
-            <div class="p-5">
-                <div class="flex items-center justify-between mb-2">
-                    <span id="detailPhotoBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-500/20 text-violet-600 dark:text-violet-300">식단 기록</span>
-                    <span id="detailPhotoDate" class="text-xs text-slate-400"></span>
-                </div>
-                <p id="detailPhotoMemo" class="text-sm font-medium text-slate-800 dark:text-slate-100 mb-4"></p>
-
-                <!-- 상세보기 저장된 AI 영양소 분석 결과 및 재분석 버튼 -->
-                <div id="detailNutritionBox" class="hidden mb-4"></div>
-                <button type="button" id="detailAnalyzeBtn" onclick="analyzeExistingPhotoNutrition()" class="w-full mb-3 py-2.5 px-3 rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-500/15 dark:hover:bg-violet-500/25 text-violet-700 dark:text-violet-300 font-bold text-xs flex items-center justify-center gap-1.5 transition">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>AI 영양소 자동 분석하기</span>
+    <!-- 앱 설치 안내 모달 -->
+    <div id="installModal" class="app-modal fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModal('installModal')">
+        <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-emerald-500"></i>
+                    <span>홈 화면 앱 설치</span>
+                </h3>
+                <button type="button" onclick="closeModal('installModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-500" aria-label="닫기">
+                    <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
 
-                <div class="flex gap-2">
-                    <button type="button" onclick="deleteCurrentPhoto()" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400 text-xs font-bold hover:bg-rose-100 transition">
-                        <i class="fa-solid fa-trash-can mr-1"></i> 삭제
+            <!-- 앱 정보 카드 -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/50 border border-slate-200/70 dark:border-slate-600/50 flex items-center gap-3.5 mb-4">
+                <img id="installModalAppIcon" src="" alt="단식타이머 앱 아이콘" class="w-12 h-12 rounded-2xl shadow-md shadow-emerald-500/20 shrink-0 bg-emerald-500">
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold text-sm text-slate-800 dark:text-slate-100">단식타이머</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">스마트폰 홈 화면 단독 앱(PWA) 설치 지원</p>
+                </div>
+            </div>
+
+            <!-- 카카오톡/인앱 브라우저 안내 -->
+            <div id="inAppBrowserWarning" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-800 dark:text-rose-200 leading-relaxed">
+                <strong class="font-bold block mb-1"><i class="fa-solid fa-compass mr-1"></i>외부 브라우저에서 열어주세요</strong>
+                현재 카카오톡·SNS 인앱 브라우저에서는 앱 설치가 제한됩니다. 우측 상단/하단 <strong>[⋮ / 공유] → '다른 브라우저(Chrome/Safari)로 열기'</strong>를 누른 뒤 설치해 주세요.
+            </div>
+
+            <!-- 이미 앱 모드로 실행 중 안내 -->
+            <div id="alreadyInstalledBadge" class="hidden mb-4 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-sm"></i>
+                <span>현재 홈 화면 단독 앱 모드로 실행 중입니다!</span>
+            </div>
+
+            <!-- 원클릭 PWA 설치 버튼 -->
+            <button type="button" id="pwaNativeInstallBtn" onclick="triggerNativePwaInstall()" class="hidden w-full py-3.5 mb-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i>
+                <span>지금 바로 스마트폰에 앱 설치하기</span>
+            </button>
+
+            <!-- 스마트폰 홈 화면에 추가하기 OS별 가이드 -->
+            <div>
+                <p class="text-xs font-bold text-slate-700 dark:text-slate-200 mb-2">📱 스마트폰 홈 화면에 앱 아이콘 추가하기</p>
+                <div class="flex gap-1.5 mb-3 p-1 rounded-xl bg-slate-100 dark:bg-slate-700">
+                    <button type="button" id="installTabAndroid" onclick="switchInstallTab('android')" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 shadow-sm transition">
+                        <i class="fa-brands fa-android text-emerald-500 mr-1"></i>안드로이드
                     </button>
-                    <button type="button" onclick="closeModal('photoDetailModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">
-                        닫기
+                    <button type="button" id="installTabIos" onclick="switchInstallTab('ios')" class="flex-1 py-1.5 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400 transition">
+                        <i class="fa-brands fa-apple mr-1"></i>아이폰 (iOS)
                     </button>
+                </div>
+
+                <div id="installGuideAndroid" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                    <p>1. <strong>크롬(Chrome)</strong> 또는 <strong>삼성 인터넷</strong>으로 사이트를 엽니다.</p>
+                    <p>2. 화면 우측 상단 <strong>메뉴 (⋮)</strong> 또는 하단 <strong>메뉴 (≡)</strong>를 누릅니다.</p>
+                    <p>3. <strong>'앱 설치'</strong> 또는 <strong>'홈 화면에 추가'</strong>를 선택하면 바탕화면에 앱이 설치됩니다.</p>
+                </div>
+
+                <div id="installGuideIos" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-600 dark:text-slate-300 space-y-2 leading-relaxed">
+                    <p>1. 반드시 아이폰 기본 브라우저인 <strong>Safari(사파리)</strong>로 사이트를 엽니다.</p>
+                    <p>2. 화면 하단 중앙의 <strong>공유 버튼 (<i class="fa-solid fa-arrow-up-from-bracket text-sky-500"></i>)</strong>을 누릅니다.</p>
+                    <p>3. 메뉴를 내려 <strong>'홈 화면에 추가'</strong> → 우측 상단 <strong>'추가'</strong>를 누르면 앱처럼 실행됩니다.</p>
                 </div>
             </div>
         </div>
@@ -2296,7 +2271,6 @@
             const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const alreadyBadge = document.getElementById('alreadyInstalledBadge');
             const nativeBtn = document.getElementById('pwaNativeInstallBtn');
-            const iframeTip = document.getElementById('installIframeTip');
             const inAppWarn = document.getElementById('inAppBrowserWarning');
 
             const ua = navigator.userAgent || '';
@@ -2305,7 +2279,6 @@
             if (inAppWarn) inAppWarn.classList.toggle('hidden', !isInApp || isStandalone);
             if (alreadyBadge) alreadyBadge.classList.toggle('hidden', !isStandalone);
             if (nativeBtn) nativeBtn.classList.toggle('hidden', !deferredInstallPrompt || isStandalone);
-            if (iframeTip) iframeTip.classList.toggle('hidden', window.self === window.top);
 
             const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
             switchInstallTab(isIos ? 'ios' : 'android');
@@ -2375,50 +2348,6 @@
             const modalIcon = clone.querySelector('#installModalAppIcon');
             if (modalIcon) modalIcon.removeAttribute('src');
             return '<!DOCTYPE html>\n' + clone.outerHTML;
-        }
-
-        function downloadAppHtmlFile() {
-            try {
-                const htmlStr = buildCleanHtmlSnapshot();
-                triggerFileDownload(htmlStr, 'FastTrack_App.html', 'application/octet-stream');
-                showToast('앱 파일 다운로드를 시작했습니다! 📥');
-                if (window.self !== window.top) {
-                    const hint = document.getElementById('downloadBlockedHint');
-                    if (hint) hint.classList.remove('hidden');
-                }
-            } catch (e) {
-                const hint = document.getElementById('downloadBlockedHint');
-                if (hint) hint.classList.remove('hidden');
-                showToast('내장 화면에서는 직접 다운로드가 제한됩니다. 아래 복사 버튼을 이용해 주세요.', true);
-            }
-        }
-
-        function shareAppHtmlFile() {
-            const htmlStr = buildCleanHtmlSnapshot();
-            try {
-                const file = new File([htmlStr], 'FastTrack_App.html', { type: 'text/html' });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    navigator.share({
-                        files: [file],
-                        title: '단식타이머 앱',
-                        text: '단식타이머 단일 웹앱 파일입니다.'
-                    }).catch(() => {});
-                    return;
-                }
-            } catch (e) {
-                // File 공유 미지원 시 복사 폴백
-            }
-            copyAppHtmlCode();
-        }
-
-        function copyAppHtmlCode() {
-            const htmlStr = buildCleanHtmlSnapshot();
-            copyTextFallback(htmlStr);
-            const fallbackBox = document.getElementById('appCodeFallbackBox');
-            const fallbackTa = document.getElementById('appCodeFallbackTextarea');
-            if (fallbackBox) fallbackBox.classList.remove('hidden');
-            if (fallbackTa) fallbackTa.value = htmlStr;
-            showToast('앱 HTML 코드가 전체 복사되었습니다! 📋');
         }
 
         function triggerFileDownload(content, filename, mimeType) {
@@ -2606,7 +2535,6 @@
             const previewImg = document.getElementById('photoPreviewImg');
             const previewBox = document.getElementById('photoPreviewBox');
             const selectBtns = document.getElementById('photoSelectButtons');
-            const fallbackWrap = document.getElementById('samplePhotoFallbackWrap');
             const aiPanel = document.getElementById('aiNutritionPanel');
             const analyzeBtn = document.getElementById('analyzeNutritionBtn');
             const loadingBox = document.getElementById('nutritionLoadingBox');
@@ -2616,7 +2544,6 @@
             if (previewImg) previewImg.src = dataUrl;
             if (previewBox) previewBox.classList.remove('hidden');
             if (selectBtns) selectBtns.classList.add('hidden');
-            if (fallbackWrap) fallbackWrap.classList.add('hidden');
             if (aiPanel) aiPanel.classList.remove('hidden');
             if (analyzeBtn) analyzeBtn.classList.remove('hidden');
             if (loadingBox) loadingBox.classList.add('hidden');
@@ -2676,46 +2603,6 @@
             }
         }
 
-        function useSamplePhotoFallback() {
-            const canvas = document.createElement('canvas');
-            canvas.width = 640;
-            canvas.height = 480;
-            const ctx = canvas.getContext('2d');
-
-            const grad = ctx.createLinearGradient(0, 0, 640, 480);
-            grad.addColorStop(0, '#ecfdf5');
-            grad.addColorStop(1, '#e0f2fe');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 640, 480);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(60, 50, 520, 380, 24);
-            } else {
-                ctx.rect(60, 50, 520, 380);
-            }
-            ctx.fill();
-
-            ctx.fillStyle = '#059669';
-            ctx.font = 'bold 26px sans-serif';
-            ctx.fillText('🥗 오늘의 단식 후 첫 끼 식단표', 100, 110);
-
-            ctx.fillStyle = '#334155';
-            ctx.font = '20px sans-serif';
-            ctx.fillText('• 닭가슴살 아보카도 샐러드 1접시', 100, 175);
-            ctx.fillText('• 삶은 달걀 2개 & 방울토마토 8알', 100, 225);
-            ctx.fillText('• 현미밥 1/2공기 (약 100g)', 100, 275);
-            ctx.fillText('• 무가당 그릭요거트 100g', 100, 325);
-
-            ctx.fillStyle = '#64748b';
-            ctx.font = '16px sans-serif';
-            ctx.fillText('AI 영양소 자동 분석 테스트용 샘플 식단표 이미지', 100, 385);
-
-            showSelectedPhotoPreview(canvas.toDataURL('image/jpeg', 0.85));
-            showToast('샘플 식단표 이미지가 준비되었습니다. AI 분석을 눌러보세요!');
-        }
-
         function resetPhotoSelection() {
             pendingPhotoDataUrl = null;
             pendingPhotoNutrition = null;
@@ -2732,7 +2619,6 @@
             document.getElementById('nutritionResultBox')?.classList.add('hidden');
             document.getElementById('analyzeNutritionBtn')?.classList.remove('hidden');
             document.getElementById('photoSelectButtons')?.classList.remove('hidden');
-            document.getElementById('samplePhotoFallbackWrap')?.classList.remove('hidden');
 
             const saveBtn = document.getElementById('savePhotoBtn');
             if (saveBtn) saveBtn.disabled = true;
