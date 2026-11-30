@@ -757,10 +757,14 @@
     <div id="legacyPhotoModal" role="dialog" aria-modal="true" aria-labelledby="legacyPhotoMessage" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
             <p id="legacyPhotoMessage" class="text-sm font-bold leading-relaxed mb-4"></p>
-            <button type="button" onclick="resolveLegacyPhotos(true)" class="w-full py-3 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 mb-2">
+            <p id="legacyPhotoCheckHint" class="hidden -mt-2 mb-3 text-xs leading-relaxed text-slate-500 dark:text-slate-400">내려받은 파일이 저장됐는지 확인해 주세요. 아직 사진은 지우지 않았어요.</p>
+            <button type="button" id="legacyPhotoDownloadBtn" onclick="downloadLegacyPhotos()" class="w-full py-3 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 mb-2">
                 사진 내려받기
             </button>
-            <button type="button" onclick="resolveLegacyPhotos(false)" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <button type="button" id="legacyPhotoConfirmBtn" onclick="deleteLegacyPhotos()" class="hidden w-full py-3 rounded-2xl font-bold text-sm text-white bg-rose-500 hover:bg-rose-600 mb-2">
+                파일을 확인했어요, 삭제
+            </button>
+            <button type="button" onclick="deleteLegacyPhotos()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
                 그냥 삭제
             </button>
         </div>
@@ -2002,19 +2006,29 @@
             openModal('legacyPhotoModal');
         }
 
-        function resolveLegacyPhotos(shouldDownload) {
+        // 파일이 실제로 저장됐는지는 알 수 없으므로, 내려받기만 하고 삭제는 사용자가 확인한 뒤에 합니다.
+        function downloadLegacyPhotos() {
             const photos = collectLegacyPhotos();
-            if (shouldDownload && photos.length) {
-                const filename = `fasting_timer_photos_${getTodayDateStr()}.json`;
-                if (!downloadJsonFile(JSON.stringify({ photos }, null, 2), filename)) {
-                    showToast('사진을 내려받지 못했어요. 사진은 지우지 않았어요.');
-                    return;
-                }
+            if (!photos.length) { // 다른 탭에서 이미 처리한 경우
+                closeModal('legacyPhotoModal');
+                return;
             }
+            const filename = `fasting_timer_photos_${getTodayDateStr()}.json`;
+            if (!downloadJsonFile(JSON.stringify({ photos }, null, 2), filename)) {
+                showToast('사진을 내려받지 못했어요. 사진은 지우지 않았어요.');
+                return;
+            }
+            document.getElementById('legacyPhotoDownloadBtn').textContent = '다시 내려받기';
+            document.getElementById('legacyPhotoCheckHint').classList.remove('hidden');
+            document.getElementById('legacyPhotoConfirmBtn').classList.remove('hidden');
+        }
+
+        function deleteLegacyPhotos() {
+            const count = collectLegacyPhotos().length;
             removeLegacyPhotos();
             closeModal('legacyPhotoModal');
             // 다른 탭에서 이미 처리한 경우에는 안내하지 않습니다.
-            if (photos.length) showToast(shouldDownload ? '사진을 파일로 내려받고 삭제했어요.' : '저장된 사진을 삭제했어요.');
+            if (count) showToast('저장된 사진을 삭제했어요.');
         }
 
         /* -------------------- 단식 기록 & 통계 렌더링 -------------------- */
