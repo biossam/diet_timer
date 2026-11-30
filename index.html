@@ -916,6 +916,7 @@
         const STORAGE_KEY = 'fasting_timer_app_state_v3';
         const GEMINI_KEY_STORAGE = 'fasting_timer_gemini_api_key';
         const DATA_DELETED_FLAG = 'fasting_timer_data_deleted';
+        const BACKUP_KEY_PREFIX = `${STORAGE_KEY}_backup_`;
         const TEXT_LIMITS = { memo: 500, tag: 30, planName: 50, menuSummary: 60, coachingTip: 400 };
 
         function getTodayDateStr() {
@@ -958,6 +959,7 @@
         let activeDetailPhotoId = null;
         let toastTimeout = null;
         let isDeletingData = false;
+        let isSaveBlocked = false; // 원본을 백업하지 못했을 때, 원본을 덮어쓰지 않도록 저장을 막습니다.
 
         /* -------------------- 보안: 이스케이프 및 외부 데이터 검증 -------------------- */
         // 사용자·외부 값을 innerHTML에 넣을 때는 반드시 esc()를 거칩니다. (textContent에는 사용하지 않습니다.)
@@ -1077,6 +1079,23 @@
         }
 
         /* -------------------- 상태 저장 및 불러오기 -------------------- */
+        // 정리하기 전의 원본을 날짜별 키에 복사합니다. 이미 있는 백업은 덮어쓰지 않습니다.
+        function backupOriginalState(raw) {
+            try {
+                const baseKey = `${BACKUP_KEY_PREFIX}${getTodayDateStr()}`;
+                let key = baseKey;
+                for (let n = 2; localStorage.getItem(key) !== null; n += 1) {
+                    if (localStorage.getItem(key) === raw) return true;
+                    key = `${baseKey}_${n}`;
+                }
+                localStorage.setItem(key, raw);
+                return true;
+            } catch (e) {
+                console.warn('원본 백업에 실패했습니다:', e);
+                return false;
+            }
+        }
+
         // 반환값: 형식이 맞지 않아 버린 항목 수
         function loadState() {
             let dropped = 0;
@@ -1086,6 +1105,7 @@
                     const result = buildState(appState, JSON.parse(raw));
                     appState = result.state;
                     dropped = result.dropped;
+                    if (dropped) isSaveBlocked = !backupOriginalState(raw);
                 }
                 const today = getTodayDateStr();
                 if (appState.waterDate !== today) {
@@ -1100,7 +1120,7 @@
         }
 
         function saveState() {
-            if (isDeletingData) return;
+            if (isDeletingData || isSaveBlocked) return;
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
@@ -2518,6 +2538,7 @@
                     if (!isPlainObject(imported)) throw new Error('Invalid JSON');
                     const { state, dropped } = buildState(appState, imported);
                     appState = state;
+                    isSaveBlocked = false; // 사용자가 직접 데이터를 교체하므로 저장을 다시 허용합니다.
                     saveState();
                     applyTheme();
                     renderAll();
@@ -2540,6 +2561,9 @@
             // 새로고침 전에 타이머 등이 메모리의 상태를 다시 저장하지 않도록 막습니다.
             isDeletingData = true;
             if (timerInterval) clearInterval(timerInterval);
+            Object.keys(localStorage)
+                .filter((key) => key.startsWith(BACKUP_KEY_PREFIX))
+                .forEach((key) => localStorage.removeItem(key));
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(GEMINI_KEY_STORAGE);
             sessionStorage.setItem(DATA_DELETED_FLAG, '1');
@@ -2606,7 +2630,9 @@
                     sessionStorage.removeItem(DATA_DELETED_FLAG);
                     showToast('모든 데이터가 삭제되었습니다.');
                 } else if (dropped) {
-                    showToast(`저장된 데이터 중 형식이 맞지 않는 ${dropped}개 항목은 버렸습니다.`);
+                    showToast(isSaveBlocked
+                        ? `형식이 맞지 않는 기록 ${dropped}개를 숨겼어요. 저장 공간이 부족해 백업하지 못해, 원본 보호를 위해 변경 내용을 저장하지 않아요.`
+                        : `형식이 맞지 않는 기록 ${dropped}개를 숨겼어요. 원본은 백업해 두었어요.`);
                 }
 
                 if (timerInterval) clearInterval(timerInterval);
