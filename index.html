@@ -8,9 +8,9 @@
           이 옵션이 있으면 CSP만으로는 XSS를 막지 못하므로, innerHTML에 넣는 값은 반드시 esc()를 거쳐야 합니다.
           (인라인 핸들러를 addEventListener로 옮기면 제거할 수 있습니다.)
         - style-src 'unsafe-inline': Tailwind CDN이 <style>을 동적으로 삽입하고, style 속성도 사용합니다.
-        - data: manifest·아이콘·식단 사진을 data: URL로 사용합니다.
+        - data: manifest·아이콘을 data: URL로 사용합니다.
     -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; manifest-src 'self' data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self' data:; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <!-- 모바일 홈 화면 추가(PWA) 및 상태바 최적화 메타태그 -->
     <meta id="themeColorMeta" name="theme-color" content="#10b981">
@@ -341,27 +341,7 @@
             </div>
         </section>
 
-        <!-- [카드 6] 식단표 · 식사 포토 & AI 영양소 자동 분석 -->
-        <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span class="text-lg">🥗</span>
-                    <div>
-                        <h2 class="text-sm font-bold text-slate-900 dark:text-white">식단표 · 보식 포토 & AI 영양 분석</h2>
-                        <p class="text-[11px] text-slate-400">식단표·음식 사진으로 칼로리·탄단지 자동 분석</p>
-                    </div>
-                </div>
-                <button type="button" onclick="openPhotoModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs active:scale-95 transition">
-                    + 사진 올리기
-                </button>
-            </div>
-
-            <div id="photoGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <!-- 자바스크립트로 동적 렌더링 -->
-            </div>
-        </section>
-
-        <!-- [카드 7] 완료된 단식 기록 & 통계 -->
+        <!-- [카드 6] 완료된 단식 기록 & 통계 -->
         <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-200/70 dark:border-slate-800">
             <div class="flex items-center justify-between mb-3">
                 <h2 class="text-sm font-bold text-slate-900 dark:text-white">단식 기록 & 통계</h2>
@@ -692,137 +672,7 @@
         </div>
     </div>
 
-    <!-- [모달 6] 식단표 · 식사 사진 업로드 & AI 영양소 자동 분석 모달 -->
-    <div id="photoModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-base font-extrabold">🍽️ 식단표 · 식사 등록 & AI 분석</h3>
-                <button type="button" onclick="closeModal('photoModal')" class="p-1 text-slate-400 hover:text-slate-600">✕</button>
-            </div>
-
-            <!-- 사진 선택 영역 -->
-            <label for="photoFileInput" class="block w-full rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 p-4 text-center cursor-pointer transition bg-slate-50 dark:bg-slate-800/60 mb-3">
-                <img id="photoPreviewImg" src="" alt="식단 미리보기" class="hidden max-h-48 mx-auto rounded-xl object-contain mb-2">
-                <div id="photoUploadPlaceholder">
-                    <div class="text-2xl mb-1">📸</div>
-                    <p class="text-xs font-bold text-slate-700 dark:text-slate-200">음식 사진 또는 식단표 이미지 선택</p>
-                    <p class="text-[11px] text-slate-400 mt-0.5">카메라 촬영 또는 앨범에서 불러오기</p>
-                </div>
-            </label>
-            <input type="file" id="photoFileInput" accept="image/*" onchange="handlePhotoFileChange(event)" class="hidden">
-
-            <!-- 식사 구분 -->
-            <div class="grid grid-cols-3 gap-1.5 mb-3">
-                <button type="button" onclick="selectMealTag('보식 첫끼')" data-tag="보식 첫끼" class="meal-tag-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">보식 첫끼</button>
-                <button type="button" onclick="selectMealTag('일반 식사')" data-tag="일반 식사" class="meal-tag-btn py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">일반 식사</button>
-                <button type="button" onclick="selectMealTag('식단표')" data-tag="식단표" class="meal-tag-btn py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">식단표</button>
-            </div>
-
-            <!-- AI 영양소 자동 분석 버튼 & API 키 설정 -->
-            <div class="mb-3 p-3 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-800/50">
-                <div class="flex items-center justify-between gap-2">
-                    <button type="button" id="aiAnalyzeBtn" onclick="analyzePhotoWithAI()" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-sm active:scale-95 transition">
-                        ✨ AI 식단표 · 영양소 자동 분석하기
-                    </button>
-                    <button type="button" onclick="toggleApiKeyBox()" class="px-2.5 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700" title="Gemini API 키 설정">
-                        🔑 키
-                    </button>
-                </div>
-                <p class="mt-1.5 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">사진이 Google Gemini로 전송됩니다. 무료 키는 Google이 서비스 개선에 사용할 수 있어요.</p>
-
-                <!-- GitHub Pages 등 정적 배포용 무료 Gemini API 키 입력 칸 -->
-                <div id="apiKeyBox" class="hidden mt-2.5 pt-2.5 border-t border-indigo-200/60 dark:border-indigo-800/60">
-                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mb-1.5">
-                        외부 웹사이트(GitHub Pages)에서는 무료 <strong>Google AI Studio API 키</strong>를 1회 입력하면 AI 분석이 작동합니다.
-                    </p>
-                    <div class="flex gap-1.5">
-                        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... API 키 붙여넣기" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
-                        <button type="button" onclick="saveGeminiApiKey()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">저장</button>
-                    </div>
-                </div>
-
-                <!-- AI 분석 결과 미리보기 -->
-                <div id="aiAnalysisPreview" class="hidden mt-2.5 pt-2.5 border-t border-indigo-200/60 dark:border-indigo-800/60 text-xs space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span id="aiMenuSummary" class="font-extrabold text-slate-800 dark:text-white">분석된 식단</span>
-                        <span id="aiCaloriesBadge" class="font-extrabold text-orange-600 dark:text-orange-400">🔥 0 kcal</span>
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-                        <div class="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80">
-                            <span class="text-slate-400 block">탄수화물</span>
-                            <strong id="aiCarbsText" class="text-slate-800 dark:text-slate-100">0g</strong>
-                        </div>
-                        <div class="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80">
-                            <span class="text-slate-400 block">단백질</span>
-                            <strong id="aiProteinText" class="text-emerald-600 dark:text-emerald-400">0g</strong>
-                        </div>
-                        <div class="p-1.5 rounded-lg bg-white/80 dark:bg-slate-900/80">
-                            <span class="text-slate-400 block">지방</span>
-                            <strong id="aiFatText" class="text-amber-600 dark:text-amber-400">0g</strong>
-                        </div>
-                    </div>
-                    <p id="aiCoachingTip" class="text-[11px] text-indigo-800 dark:text-indigo-200 bg-white/70 dark:bg-slate-900/70 p-2 rounded-lg leading-relaxed"></p>
-                </div>
-            </div>
-
-            <input type="text" id="photoMemoInput" maxlength="500" placeholder="식단 메모 (예: 닭가슴살 샐러드, 삶은 계란 2개)"class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium mb-3">
-
-            <button type="button" onclick="savePhotoEntry()" class="w-full py-3 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700">
-                식단 기록 저장하기
-            </button>
-        </div>
-    </div>
-
-    <!-- [모달 7] 저장된 식단 사진 상세보기 모달 -->
-    <div id="photoDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <span id="detailMealTag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">보식 첫끼</span>
-                    <span id="detailPhotoDate" class="text-xs text-slate-400"></span>
-                </div>
-                <button type="button" onclick="closeModal('photoDetailModal')" class="p-1 text-slate-400 hover:text-slate-600">✕</button>
-            </div>
-
-            <img id="detailPhotoImg" src="" alt="식단 상세" class="w-full max-h-64 object-contain rounded-2xl bg-slate-100 dark:bg-slate-800 mb-3">
-            <p id="detailPhotoMemo" class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-3"></p>
-
-            <!-- 상세 영양소 분석 영역 -->
-            <div id="detailNutritionBox" class="hidden p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 mb-3 text-xs space-y-2">
-                <div class="flex items-center justify-between">
-                    <span id="detailMenuName" class="font-extrabold text-slate-900 dark:text-white"></span>
-                    <span id="detailCalories" class="font-extrabold text-orange-600 dark:text-orange-400"></span>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center">
-                    <div class="p-2 rounded-xl bg-white dark:bg-slate-900">
-                        <span class="text-slate-400 block text-[11px]">탄수화물</span>
-                        <strong id="detailCarbs">0g</strong>
-                    </div>
-                    <div class="p-2 rounded-xl bg-white dark:bg-slate-900">
-                        <span class="text-slate-400 block text-[11px]">단백질</span>
-                        <strong id="detailProtein" class="text-emerald-600">0g</strong>
-                    </div>
-                    <div class="p-2 rounded-xl bg-white dark:bg-slate-900">
-                        <span class="text-slate-400 block text-[11px]">지방</span>
-                        <strong id="detailFat" class="text-amber-600">0g</strong>
-                    </div>
-                </div>
-                <p id="detailCoachTip" class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-            </div>
-
-            <div class="flex gap-2">
-                <button type="button" id="reanalyzePhotoBtn" onclick="reanalyzeExistingPhoto()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                    ✨ AI 영양소 분석
-                </button>
-                <button type="button" onclick="deleteCurrentPhoto()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">
-                    삭제
-                </button>
-            </div>
-            <p class="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">사진이 Google Gemini로 전송됩니다. 무료 키는 Google이 서비스 개선에 사용할 수 있어요.</p>
-        </div>
-    </div>
-
-    <!-- [모달 8] 백업 · 내보내기 · 복원 모달 -->
+    <!-- [모달 6] 백업 · 내보내기 · 복원 모달 -->
     <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 my-auto">
             <div class="flex items-center justify-between mb-4">
@@ -835,7 +685,7 @@
                     <span>전체 백업 파일 저장 (JSON)</span>
                     <span>↓</span>
                 </button>
-                <p class="px-1 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">생리주기·식단 사진이 모두 포함됩니다. 다른 사람과 공유할 때 주의하세요.</p>
+                <p class="px-1 text-[11px] leading-relaxed text-amber-700 dark:text-amber-300">생리주기 정보가 포함됩니다. 공유할 때 주의하세요.</p>
                 <button type="button" onclick="exportData('csv')" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-left flex items-center justify-between">
                     <span>엑셀용 단식 기록표 저장 (CSV)</span>
                     <span>↓</span>
@@ -855,12 +705,12 @@
                 <button type="button" onclick="deleteAllData()" class="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 active:scale-95 transition">
                     모든 데이터 삭제
                 </button>
-                <p class="mt-1.5 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">이 기기 브라우저에 저장된 단식 기록·생리주기·식단 사진·API 키를 지웁니다.</p>
+                <p class="mt-1.5 px-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">이 기기 브라우저에 저장된 단식 기록·생리주기·설정과 백업을 지웁니다.</p>
             </div>
         </div>
     </div>
 
-    <!-- [모달 9] 모바일 단독 앱 설치 안내 모달 -->
+    <!-- [모달 7] 모바일 단독 앱 설치 안내 모달 -->
     <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
             <div class="flex items-center justify-between mb-3">
@@ -903,6 +753,19 @@
         </div>
     </div>
 
+    <!-- [모달 8] 없어진 식단 사진 안내 (받을지 삭제할지 고를 때까지 닫지 않습니다) -->
+    <div id="legacyPhotoModal" role="dialog" aria-modal="true" aria-labelledby="legacyPhotoMessage" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800">
+            <p id="legacyPhotoMessage" class="text-sm font-bold leading-relaxed mb-4"></p>
+            <button type="button" onclick="resolveLegacyPhotos(true)" class="w-full py-3 rounded-2xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-700 mb-2">
+                사진 내려받기
+            </button>
+            <button type="button" onclick="resolveLegacyPhotos(false)" class="w-full py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+                그냥 삭제
+            </button>
+        </div>
+    </div>
+
     <!-- 7. 하단 토스트 메시지 박스 (alert() 대체) -->
     <div id="toastBox" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 max-w-[90vw] text-center">
     </div>
@@ -914,10 +777,10 @@
            ===================================================================== */
 
         const STORAGE_KEY = 'fasting_timer_app_state_v3';
-        const GEMINI_KEY_STORAGE = 'fasting_timer_gemini_api_key';
+        const LEGACY_GEMINI_KEY_STORAGE = 'fasting_timer_gemini_api_key'; // 없어진 AI 분석 기능의 키 (지우기 전용)
         const DATA_DELETED_FLAG = 'fasting_timer_data_deleted';
         const BACKUP_KEY_PREFIX = `${STORAGE_KEY}_backup_`;
-        const TEXT_LIMITS = { memo: 500, tag: 30, planName: 50, menuSummary: 60, coachingTip: 400 };
+        const PLAN_NAME_LIMIT = 50;
 
         function getTodayDateStr() {
             const d = new Date();
@@ -947,16 +810,11 @@
                 length: 28,
                 lastSyncedDate: ''
             },
-            history: [],
-            photos: []
+            history: []
         };
 
         let timerInterval = null;
         let deferredInstallPrompt = null;
-        let pendingPhotoDataUrl = '';
-        let pendingNutritionData = null;
-        let selectedMealTag = '보식 첫끼';
-        let activeDetailPhotoId = null;
         let toastTimeout = null;
         let isDeletingData = false;
         let isSaveBlocked = false; // 원본을 백업도 내려받기도 못했을 때, 원본을 덮어쓰지 않도록 저장을 막습니다.
@@ -972,48 +830,13 @@
             return value !== null && typeof value === 'object' && !Array.isArray(value);
         }
 
-        // AI 응답과 저장·백업 데이터의 영양 정보를 같은 규칙으로 정리합니다.
-        function sanitizeNutrition(data) {
-            if (!isPlainObject(data)) return null;
-            const text = (v, fallback, max) => ((typeof v === 'string' && v) ? v : fallback).slice(0, max);
-            const num = (v) => {
-                const n = (typeof v === 'number' || typeof v === 'string') ? Math.round(Number(v)) : 0;
-                return Number.isFinite(n) ? n : 0;
-            };
-            return {
-                menuSummary: text(data.menuSummary, '식단 분석 완료', TEXT_LIMITS.menuSummary),
-                calories: num(data.calories),
-                carbs: num(data.carbs),
-                protein: num(data.protein),
-                fat: num(data.fat),
-                coachingTip: text(data.coachingTip, '단백질과 식이섬유를 먼저 섭취하면 혈당 스파이크를 줄일 수 있습니다.', TEXT_LIMITS.coachingTip)
-            };
-        }
-
-        // 형식이 틀리면 null을 반환합니다.
-        function sanitizePhoto(item) {
-            if (!isPlainObject(item)) return null;
-            const { id, timestamp, tag, memo, imageData, nutrition } = item;
-            if (!Number.isFinite(id)) return null;
-            if (typeof imageData !== 'string' || !imageData.startsWith('data:image/')) return null;
-            if (typeof memo !== 'string' || typeof tag !== 'string') return null;
-            return {
-                id,
-                timestamp: Number.isFinite(timestamp) ? timestamp : id,
-                tag: tag.slice(0, TEXT_LIMITS.tag),
-                memo: memo.slice(0, TEXT_LIMITS.memo),
-                imageData,
-                nutrition: sanitizeNutrition(nutrition)
-            };
-        }
-
         // 형식이 틀리면 null을 반환합니다.
         function sanitizeHistoryItem(item) {
             if (!isPlainObject(item)) return null;
             const { id, startTime, endTime, durationHours, targetHours, planName } = item;
             if (![id, startTime, endTime, durationHours, targetHours].every((v) => Number.isFinite(v))) return null;
             if (typeof planName !== 'string') return null;
-            return { id, startTime, endTime, durationHours, targetHours, planName: planName.slice(0, TEXT_LIMITS.planName) };
+            return { id, startTime, endTime, durationHours, targetHours, planName: planName.slice(0, PLAN_NAME_LIMIT) };
         }
 
         // base에 있는 항목 중 source의 자료형이 같은 값만 가져옵니다.
@@ -1045,13 +868,12 @@
             };
 
             const state = mergeKnownFields(base, source);
-            state.planName = state.planName.slice(0, TEXT_LIMITS.planName).replace(/[\r\n]+/g, ' ');
+            state.planName = state.planName.slice(0, PLAN_NAME_LIMIT).replace(/[\r\n]+/g, ' ');
             if (source.startTime === null || Number.isFinite(source.startTime)) state.startTime = source.startTime;
             state.reminder = mergeKnownFields(base.reminder, source.reminder);
             if (!/^\d{2}:\d{2}$/.test(state.reminder.time)) state.reminder.time = base.reminder.time;
             state.cycle = mergeKnownFields(base.cycle, source.cycle);
             state.history = keepValid(source.history, sanitizeHistoryItem);
-            state.photos = keepValid(source.photos, sanitizePhoto);
             return { state, dropped };
         }
 
@@ -1096,14 +918,14 @@
             }
         }
 
-        // 저장 공간이 부족해 백업 키를 만들 수 없을 때, 원본을 파일로 내려받습니다.
-        // (브라우저는 파일이 실제로 저장됐는지 알려주지 않으므로, 내려받기 요청에 성공하면 true입니다.)
-        function downloadOriginalState(raw) {
+        // JSON 파일 내려받기를 요청합니다. 요청에 성공하면 true입니다.
+        // (브라우저는 파일이 실제로 저장됐는지는 알려주지 않습니다.)
+        function downloadJsonFile(text, filename) {
             try {
-                const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+                const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `fasting_timer_original_${getTodayDateStr()}.json`;
+                a.download = filename;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
@@ -1111,7 +933,7 @@
                 setTimeout(() => URL.revokeObjectURL(url), 60000);
                 return true;
             } catch (e) {
-                console.warn('원본 내려받기에 실패했습니다:', e);
+                console.warn('파일 내려받기에 실패했습니다:', e);
                 return false;
             }
         }
@@ -1128,7 +950,7 @@
                     dropped = result.dropped;
                     if (dropped) {
                         if (backupOriginalState(raw)) backup = 'storage';
-                        else if (downloadOriginalState(raw)) backup = 'file';
+                        else if (downloadJsonFile(raw, `fasting_timer_original_${getTodayDateStr()}.json`)) backup = 'file';
                         isSaveBlocked = backup === 'none';
                     }
                 }
@@ -1147,9 +969,12 @@
         function saveState() {
             if (isDeletingData || isSaveBlocked) return;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                // 사용자가 처리 방법을 고르기 전까지, 저장돼 있던 식단 사진은 지우지 않고 그대로 둡니다.
+                const photos = readStoredObject(STORAGE_KEY)?.photos;
+                const data = Array.isArray(photos) && photos.length ? { ...appState, photos } : appState;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
             } catch (e) {
-                showToast('저장 공간이 부족합니다. 오래된 식단 사진을 정리해 주세요.');
+                showToast('저장 공간이 부족해 저장하지 못했습니다. 브라우저 저장 공간을 정리해 주세요.');
             }
         }
 
@@ -2127,317 +1952,69 @@
             }
         }
 
-        /* -------------------- 식단표 · 식사 포토 & AI 영양소 자동 분석 -------------------- */
-        function openPhotoModal() {
-            pendingPhotoDataUrl = '';
-            pendingNutritionData = null;
-            const fileInput = document.getElementById('photoFileInput');
-            const previewImg = document.getElementById('photoPreviewImg');
-            const placeholder = document.getElementById('photoUploadPlaceholder');
-            const memoInput = document.getElementById('photoMemoInput');
-            const aiPreview = document.getElementById('aiAnalysisPreview');
-            const keyInput = document.getElementById('geminiApiKeyInput');
-
-            if (fileInput) fileInput.value = '';
-            if (previewImg) {
-                previewImg.src = '';
-                previewImg.classList.add('hidden');
-            }
-            if (placeholder) placeholder.classList.remove('hidden');
-            if (memoInput) memoInput.value = '';
-            if (aiPreview) aiPreview.classList.add('hidden');
-            if (keyInput) keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
-
-            selectMealTag('보식 첫끼');
-            openModal('photoModal');
-        }
-
-        function selectMealTag(tag) {
-            selectedMealTag = tag;
-            document.querySelectorAll('.meal-tag-btn').forEach((btn) => {
-                if (btn.getAttribute('data-tag') === tag) {
-                    btn.className = 'meal-tag-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white';
-                } else {
-                    btn.className = 'meal-tag-btn py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-                }
-            });
-        }
-
-        function handlePhotoFileChange(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function (e) {
-                const img = new Image();
-                img.onload = function () {
-                    const maxDim = 900;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        if (w > h) {
-                            h = Math.round((h * maxDim) / w);
-                            w = maxDim;
-                        } else {
-                            w = Math.round((w * maxDim) / h);
-                            h = maxDim;
-                        }
-                    }
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    pendingPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-
-                    const previewImg = document.getElementById('photoPreviewImg');
-                    const placeholder = document.getElementById('photoUploadPlaceholder');
-                    if (previewImg) {
-                        previewImg.src = pendingPhotoDataUrl;
-                        previewImg.classList.remove('hidden');
-                    }
-                    if (placeholder) placeholder.classList.add('hidden');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function toggleApiKeyBox() {
-            const box = document.getElementById('apiKeyBox');
-            if (box) box.classList.toggle('hidden');
-        }
-
-        function saveGeminiApiKey() {
-            const input = document.getElementById('geminiApiKeyInput');
-            const val = (input ? input.value : '').trim();
-            if (!val) {
-                localStorage.removeItem(GEMINI_KEY_STORAGE);
-                showToast('API 키가 초기화되었습니다.');
-                return;
-            }
-            localStorage.setItem(GEMINI_KEY_STORAGE, val);
-            toggleApiKeyBox();
-            showToast('Gemini API 키가 이 기기 브라우저에 저장되었습니다.');
-        }
-
-        async function requestGeminiNutritionAnalysis(base64DataUrl) {
-            const userKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
-            const runtimeKey = typeof __gemini_api_key !== 'undefined' ? __gemini_api_key : '';
-            const apiKey = userKey || runtimeKey;
-
-            if (!apiKey) {
-                toggleApiKeyBox();
-                throw new Error('NO_API_KEY');
-            }
-
-            const base64Clean = base64DataUrl.split(',')[1];
-            const promptText = `이 음식 사진 또는 식단표 이미지를 분석하여 아래 JSON 형식으로만 정확히 응답해 주세요. 마크다운 코드블록 없이 순수 JSON만 출력하세요.
-{
-  "menuSummary": "식단 또는 음식 핵심 메뉴 요약 (20자 이내)",
-  "calories": 520,
-  "carbs": 48,
-  "protein": 34,
-  "fat": 18,
-  "coachingTip": "간헐적 단식 전후 보식 및 혈당 관리 관점에서의 짧은 조언 (1~2문장)"
-}`;
-
-            // API 키는 주소(URL)에 남지 않도록 요청 헤더로 보냅니다.
-            const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-            const response = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [
-                            { text: promptText },
-                            { inlineData: { mimeType: 'image/jpeg', data: base64Clean } }
-                        ]
-                    }]
-                })
-            });
-
-            if (!response.ok) {
-                throw new Error(`API_ERROR_${response.status}`);
-            }
-
-            const result = await response.json();
-            const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-            const jsonStr = rawText.replace(/```json|```/g, '').trim();
-            const parsed = JSON.parse(jsonStr);
-
-            const nutrition = sanitizeNutrition(parsed);
-            if (!nutrition) throw new Error('INVALID_AI_RESPONSE');
-            return nutrition;
-        }
-
-        async function analyzePhotoWithAI() {
-            if (!pendingPhotoDataUrl) {
-                showToast('먼저 음식이나 식단표 사진을 선택해 주세요!');
-                return;
-            }
-            const btn = document.getElementById('aiAnalyzeBtn');
-            const originalLabel = btn ? btn.textContent : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = '⏳ AI가 식단표 · 영양소를 분석 중입니다...';
-            }
-
+        /* -------------------- 없어진 식단 사진 기능의 데이터 정리 -------------------- */
+        // 저장된 값이 JSON 객체일 때만 반환합니다.
+        function readStoredObject(key) {
             try {
-                const nutrition = await requestGeminiNutritionAnalysis(pendingPhotoDataUrl);
-                pendingNutritionData = nutrition;
-
-                document.getElementById('aiMenuSummary').textContent = nutrition.menuSummary;
-                document.getElementById('aiCaloriesBadge').textContent = `🔥 ${nutrition.calories} kcal`;
-                document.getElementById('aiCarbsText').textContent = `${nutrition.carbs}g`;
-                document.getElementById('aiProteinText').textContent = `${nutrition.protein}g`;
-                document.getElementById('aiFatText').textContent = `${nutrition.fat}g`;
-                document.getElementById('aiCoachingTip').textContent = `💡 ${nutrition.coachingTip}`;
-                document.getElementById('aiAnalysisPreview').classList.remove('hidden');
-
-                const memoInput = document.getElementById('photoMemoInput');
-                if (memoInput && !memoInput.value.trim()) {
-                    memoInput.value = `${nutrition.menuSummary} (${nutrition.calories}kcal)`;
-                }
-                showToast('AI 영양소 자동 분석이 완료되었습니다!');
-            } catch (err) {
-                if (err.message === 'NO_API_KEY') {
-                    showToast('우측 [🔑 키] 버튼을 눌러 무료 Gemini API 키를 입력해 주세요.');
-                } else {
-                    showToast('AI 분석 중 오류가 발생했습니다. API 키 또는 네트워크를 확인해 주세요.');
-                }
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = originalLabel;
-                }
+                const data = JSON.parse(localStorage.getItem(key));
+                return isPlainObject(data) ? data : null;
+            } catch (e) {
+                return null;
             }
         }
 
-        function savePhotoEntry() {
-            if (!pendingPhotoDataUrl) {
-                showToast('먼저 식단 사진을 선택해 주세요.');
-                return;
-            }
-            const memoInput = document.getElementById('photoMemoInput');
-            const memoText = (memoInput ? memoInput.value : '').trim() || selectedMealTag;
+        // 현재 저장 데이터와 날짜별 백업 키
+        function getStoredStateKeys() {
+            return [STORAGE_KEY, ...Object.keys(localStorage).filter((key) => key.startsWith(BACKUP_KEY_PREFIX))];
+        }
 
-            appState.photos.unshift({
-                id: Date.now(),
-                timestamp: Date.now(),
-                tag: selectedMealTag,
-                memo: memoText,
-                imageData: pendingPhotoDataUrl,
-                nutrition: pendingNutritionData
+        // 남아 있는 사진을 모읍니다. 백업에 복사된 같은 사진은 한 번만 셉니다.
+        function collectLegacyPhotos() {
+            const photos = new Map();
+            getStoredStateKeys().forEach((key) => {
+                const list = readStoredObject(key)?.photos;
+                if (!Array.isArray(list)) return;
+                list.filter(Boolean).forEach((photo) => {
+                    const identity = photo.imageData ? `${photo.id}|${photo.imageData}` : JSON.stringify(photo);
+                    if (!photos.has(identity)) photos.set(identity, photo);
+                });
             });
-            saveState();
-            renderPhotos();
-            closeModal('photoModal');
-            showToast('식단 포토 기록이 저장되었습니다!');
+            return [...photos.values()];
         }
 
-        function renderPhotos() {
-            const gallery = document.getElementById('photoGallery');
-            if (!gallery) return;
+        // 사진만 지우고 나머지 기록은 그대로 둡니다.
+        function removeLegacyPhotos() {
+            getStoredStateKeys().forEach((key) => {
+                const data = readStoredObject(key);
+                if (!data || !('photos' in data)) return;
+                delete data.photos;
+                localStorage.setItem(key, JSON.stringify(data));
+            });
+        }
 
-            if (!appState.photos.length) {
-                gallery.innerHTML = `
-                    <div class="col-span-full py-8 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-200 dark:border-slate-700">
-                        <p class="text-xs font-semibold text-slate-400">아직 등록된 식단 사진이 없습니다.</p>
-                        <p class="text-[11px] text-slate-400 mt-1">보식 식사나 식단표 사진을 올려 AI 영양소 분석을 받아보세요!</p>
-                    </div>
-                `;
+        function showLegacyPhotoNotice() {
+            const count = collectLegacyPhotos().length;
+            if (!count) {
+                removeLegacyPhotos(); // 빈 photos 항목은 조용히 정리합니다.
                 return;
             }
-
-            gallery.innerHTML = appState.photos.map((item) => {
-                const id = Number(item.id);
-                const openAttr = Number.isFinite(id) ? `onclick="openPhotoDetail(${id})"` : '';
-                const kcalBadge = item.nutrition && item.nutrition.calories
-                    ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-900/80 text-amber-300">🔥 ${esc(item.nutrition.calories)}</span>`
-                    : '';
-                return `
-                    <button type="button" ${openAttr} class="group relative rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 aspect-square text-left border border-slate-200/70 dark:border-slate-700/70">
-                        <img src="${esc(item.imageData)}" alt="${esc(item.memo)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        ${kcalBadge}
-                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2">
-                            <span class="text-[10px] font-bold text-emerald-300 block">${esc(item.tag)}</span>
-                            <span class="text-[11px] font-semibold text-white truncate block">${esc(item.memo)}</span>
-                        </div>
-                    </button>
-                `;
-            }).join('');
+            document.getElementById('legacyPhotoMessage').textContent = `식단 사진 기능이 없어졌어요. 저장된 사진 ${count}장을 파일로 받아 두시겠어요?`;
+            openModal('legacyPhotoModal');
         }
 
-        function openPhotoDetail(photoId) {
-            const item = appState.photos.find((p) => p.id === photoId);
-            if (!item) return;
-            activeDetailPhotoId = photoId;
-
-            document.getElementById('detailMealTag').textContent = item.tag;
-            document.getElementById('detailPhotoDate').textContent = formatDateTimeKorean(item.timestamp);
-            document.getElementById('detailPhotoImg').src = item.imageData;
-            document.getElementById('detailPhotoMemo').textContent = item.memo;
-
-            const nutBox = document.getElementById('detailNutritionBox');
-            if (item.nutrition) {
-                document.getElementById('detailMenuName').textContent = item.nutrition.menuSummary;
-                document.getElementById('detailCalories').textContent = `🔥 ${item.nutrition.calories} kcal`;
-                document.getElementById('detailCarbs').textContent = `${item.nutrition.carbs}g`;
-                document.getElementById('detailProtein').textContent = `${item.nutrition.protein}g`;
-                document.getElementById('detailFat').textContent = `${item.nutrition.fat}g`;
-                document.getElementById('detailCoachTip').textContent = `💡 ${item.nutrition.coachingTip}`;
-                nutBox.classList.remove('hidden');
-            } else {
-                nutBox.classList.add('hidden');
-            }
-
-            openModal('photoDetailModal');
-        }
-
-        async function reanalyzeExistingPhoto() {
-            const targetId = activeDetailPhotoId;
-            const item = appState.photos.find((p) => p.id === targetId);
-            if (!item) return;
-
-            const btn = document.getElementById('reanalyzePhotoBtn');
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = '⏳ 분석 중...';
-            }
-            try {
-                const nutrition = await requestGeminiNutritionAnalysis(item.imageData);
-                item.nutrition = nutrition;
-                saveState();
-                renderPhotos();
-                if (activeDetailPhotoId === targetId) {
-                    openPhotoDetail(targetId);
-                }
-                showToast('AI 영양소 분석 결과가 저장되었습니다!');
-            } catch (err) {
-                if (err.message === 'NO_API_KEY') {
-                    closeModal('photoDetailModal');
-                    openPhotoModal();
-                    toggleApiKeyBox();
-                    showToast('먼저 [🔑 키]에서 Gemini API 키를 입력해 주세요.');
-                } else {
-                    showToast('AI 분석에 실패했습니다. 네트워크 또는 API 키를 확인해 주세요.');
-                }
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = '✨ AI 영양소 분석';
+        function resolveLegacyPhotos(shouldDownload) {
+            const photos = collectLegacyPhotos();
+            if (shouldDownload && photos.length) {
+                const filename = `fasting_timer_photos_${getTodayDateStr()}.json`;
+                if (!downloadJsonFile(JSON.stringify({ photos }, null, 2), filename)) {
+                    showToast('사진을 내려받지 못했어요. 사진은 지우지 않았어요.');
+                    return;
                 }
             }
-        }
-
-        function deleteCurrentPhoto() {
-            if (!activeDetailPhotoId) return;
-            appState.photos = appState.photos.filter((p) => p.id !== activeDetailPhotoId);
-            saveState();
-            renderPhotos();
-            closeModal('photoDetailModal');
-            showToast('식단 사진이 삭제되었습니다.');
+            removeLegacyPhotos();
+            closeModal('legacyPhotoModal');
+            // 다른 탭에서 이미 처리한 경우에는 안내하지 않습니다.
+            if (photos.length) showToast(shouldDownload ? '사진을 파일로 내려받고 삭제했어요.' : '저장된 사진을 삭제했어요.');
         }
 
         /* -------------------- 단식 기록 & 통계 렌더링 -------------------- */
@@ -2580,7 +2157,7 @@
 
         /* -------------------- 모든 데이터 삭제 -------------------- */
         function deleteAllData() {
-            const confirmed = window.confirm('단식 기록, 생리주기, 식단 사진, API 키를 포함한 모든 데이터와 설정을 이 기기에서 삭제합니다.\n삭제하면 되돌릴 수 없습니다. 계속할까요?');
+            const confirmed = window.confirm('단식 기록, 생리주기를 포함한 모든 데이터와 설정을 이 기기에서 삭제합니다.\n삭제하면 되돌릴 수 없습니다. 계속할까요?');
             if (!confirmed) return;
 
             // 새로고침 전에 타이머 등이 메모리의 상태를 다시 저장하지 않도록 막습니다.
@@ -2590,7 +2167,7 @@
                 .filter((key) => key.startsWith(BACKUP_KEY_PREFIX))
                 .forEach((key) => localStorage.removeItem(key));
             localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(GEMINI_KEY_STORAGE);
+            localStorage.removeItem(LEGACY_GEMINI_KEY_STORAGE);
             sessionStorage.setItem(DATA_DELETED_FLAG, '1');
             window.location.reload();
         }
@@ -2637,19 +2214,20 @@
             renderReminderSummary();
             renderWater();
             renderCycleCard();
-            renderPhotos();
             renderHistory();
             updateTimerTick();
         }
 
         window.onload = function () {
             try {
+                localStorage.removeItem(LEGACY_GEMINI_KEY_STORAGE); // 남아 있는 API 키는 조용히 지웁니다.
                 const { dropped, backup } = loadState();
                 applyTheme();
                 initPwaSupport();
                 initDraggableMiniPopup();
                 initScrollFloatingBar();
                 renderAll();
+                showLegacyPhotoNotice();
 
                 if (sessionStorage.getItem(DATA_DELETED_FLAG)) {
                     sessionStorage.removeItem(DATA_DELETED_FLAG);
