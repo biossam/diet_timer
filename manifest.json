@@ -1,7 +1,7 @@
 {
   "name": "단식타이머",
   "short_name": "단식타이머",
-  "description": "호르몬 주기 맞춤 간헐적 단식 타이머 및 AI 식단 분석 앱",
+  "description": "호르몬 주기 맞춤 간헐적 단식 타이머 앱",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
